@@ -21,28 +21,28 @@
   height: 62vmax;
   border-radius: 50%;
   opacity: var(--aurora-a, 0.5);
-  filter: blur(80px);
+  /* No blur filter: the gradients are already soft, and a blur this size costs a frame each time it moves. */
   will-change: transform;
 }
 
 .aurora i:nth-child(1) {
   left: -22vmax;
   top: -26vmax;
-  background: radial-gradient(closest-side, rgb(255 49 48 / 0.32), transparent);
+  background: radial-gradient(closest-side, rgb(255 49 48 / 0.3), rgb(255 49 48 / 0.12) 45%, transparent);
   animation: aurora-a 38s ease-in-out infinite alternate;
 }
 
 .aurora i:nth-child(2) {
   right: -26vmax;
   top: 20vh;
-  background: radial-gradient(closest-side, rgb(255 122 61 / 0.18), transparent);
+  background: radial-gradient(closest-side, rgb(255 122 61 / 0.17), rgb(255 122 61 / 0.06) 45%, transparent);
   animation: aurora-b 46s ease-in-out infinite alternate;
 }
 
 .aurora i:nth-child(3) {
   left: 10vw;
   bottom: -40vmax;
-  background: radial-gradient(closest-side, rgb(160 30 90 / 0.2), transparent);
+  background: radial-gradient(closest-side, rgb(160 30 90 / 0.18), rgb(160 30 90 / 0.07) 45%, transparent);
   animation: aurora-c 52s ease-in-out infinite alternate;
 }
 
@@ -94,8 +94,7 @@
   margin: -280px 0 0 -280px;
   border-radius: 50%;
   pointer-events: none;
-  background: radial-gradient(closest-side, rgb(255 60 50 / 0.13), rgb(255 60 50 / 0.04) 55%, transparent);
-  mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgb(255 60 50 / 0.1), rgb(255 60 50 / 0.03) 55%, transparent);
   opacity: 0;
   transition: opacity 0.6s;
   translate: var(--cx, -999px) var(--cy, -999px);
@@ -107,7 +106,6 @@
 }
 
 :root[data-theme='light'] .cursor-light {
-  mix-blend-mode: multiply;
   background: radial-gradient(closest-side, rgb(255 49 48 / 0.08), rgb(255 49 48 / 0.025) 55%, transparent);
 }
 
@@ -139,19 +137,14 @@
 
 /* ---------- Reveals ---------- */
 
-/* Sections arrive out of a soft blur, not just a fade. */
+/* Sections rise and settle into place. Only opacity and transform move, which the
+   graphics card does on its own without redrawing the page. */
 .js [data-reveal] {
-  filter: blur(6px);
   transform: translateY(28px) scale(0.985);
   transition:
     opacity 0.7s ease,
-    filter 0.8s ease,
     transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: calc(var(--d, 0) * 80ms);
-}
-
-.js [data-reveal].is-visible {
-  filter: none;
 }
 
 /* Section headings: the accent words sweep in with a light. */
@@ -164,12 +157,6 @@
 .eyebrow {
   position: relative;
   overflow: hidden;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-
-.eyebrow::before {
-  animation: dot-pulse 2.6s ease-in-out infinite;
 }
 
 /* A slow light passes over the label now and then. */
@@ -181,16 +168,6 @@
   transform: translateX(-120%);
   animation: sheen 7s ease-in-out infinite;
   pointer-events: none;
-}
-
-@keyframes dot-pulse {
-  50% {
-    box-shadow: 0 0 0 6px rgb(255 49 48 / 0);
-  }
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgb(255 49 48 / 0.45);
-  }
 }
 
 @keyframes sheen {
@@ -410,7 +387,6 @@ a:hover > .icon {
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  filter: blur(50px);
   pointer-events: none;
 }
 
@@ -449,7 +425,6 @@ a:hover > .icon {
   margin-left: -70px;
   border-radius: 3px;
   background: linear-gradient(90deg, transparent, var(--red), transparent);
-  filter: blur(0.5px);
   animation: seam-run 6s ease-in-out infinite;
 }
 
@@ -468,6 +443,24 @@ a:hover > .icon {
   }
 }
 
+/* ---------- Lite mode ---------- */
+
+/* Set on modest devices, with data saver, or when the page measures itself running slowly.
+   The background holds still; content, reveals and hover effects stay. */
+.lite .aurora i,
+.lite .redlight *,
+.lite .eyebrow::after,
+.lite .seam::after,
+.lite .cta-band::after,
+.lite .cta-band > .orb {
+  animation: none !important;
+}
+
+.lite .cursor-light,
+.lite .grain {
+  display: none;
+}
+
 /* ---------- Reduced motion ---------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -481,9 +474,6 @@ a:hover > .icon {
   }
   .cursor-light {
     display: none;
-  }
-  .js [data-reveal] {
-    filter: none;
   }
   .js [data-reveal] .icon svg path[pathLength],
   .js [data-reveal] .draw svg path[pathLength] {
@@ -499,8 +489,9 @@ a:hover > .icon {
 
 /* Phones and tablets: lighter effects. */
 @media (hover: none), (max-width: 700px) {
+  /* Phones keep a still glow: no drifting layers to move. */
   .aurora i {
-    filter: blur(60px);
+    animation: none;
   }
   .cursor-light {
     display: none;

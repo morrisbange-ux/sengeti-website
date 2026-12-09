@@ -1,8 +1,10 @@
 ---
 /**
- * The flowing red light behind the page, drawn with SVG so it costs a few
- * hundred bytes instead of a large image.
+ * The flowing red light behind the page: two soft streaks, pre-drawn as small images
+ * by scripts/redlight.mjs, drifting slowly.
  */
+import flowA from '../assets/redlight/flow-a.webp';
+import flowB from '../assets/redlight/flow-b.webp';
 interface Props {
   variant?: 'hero' | 'subtle';
 }
@@ -11,55 +13,10 @@ const { variant = 'hero' } = Astro.props;
 
 <div class:list={['redlight', variant]} aria-hidden="true">
   <div class="halo"></div>
-  <!-- Each flow is its own SVG so the browser can slide it as one ready-made layer, instead of
-       redrawing the blurred glow on every frame (that redraw made clicks feel slow). -->
-  <svg class="flow flow-a" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="rl-stroke" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#ff3130" stop-opacity="0"></stop>
-        <stop offset="0.35" stop-color="#ff3130" stop-opacity="0.9"></stop>
-        <stop offset="0.7" stop-color="#ff6a4d" stop-opacity="1"></stop>
-        <stop offset="1" stop-color="#ff3130" stop-opacity="0"></stop>
-      </linearGradient>
-      <filter id="rl-glow" x="-20%" y="-50%" width="140%" height="200%">
-        <feGaussianBlur stdDeviation="26"></feGaussianBlur>
-      </filter>
-      <filter id="rl-soft" x="-20%" y="-50%" width="140%" height="200%">
-        <feGaussianBlur stdDeviation="4"></feGaussianBlur>
-      </filter>
-    </defs>
-    <g>
-      <path
-        d="M-100 720 C 260 560, 420 820, 760 600 S 1180 260, 1560 360"
-        stroke="url(#rl-stroke)"
-        stroke-width="70"
-        fill="none"
-        filter="url(#rl-glow)"></path>
-      <path
-        d="M-100 720 C 260 560, 420 820, 760 600 S 1180 260, 1560 360"
-        stroke="url(#rl-stroke)"
-        stroke-width="5"
-        fill="none"
-        filter="url(#rl-soft)"></path>
-    </g>
-  </svg>
-  <svg class="flow flow-b" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-    <g>
-      <path
-        d="M-120 520 C 300 420, 520 700, 880 480 S 1260 160, 1580 220"
-        stroke="url(#rl-stroke)"
-        stroke-width="40"
-        stroke-opacity="0.55"
-        fill="none"
-        filter="url(#rl-glow)"></path>
-      <path
-        d="M-120 520 C 300 420, 520 700, 880 480 S 1260 160, 1580 220"
-        stroke="url(#rl-stroke)"
-        stroke-width="2"
-        stroke-opacity="0.8"
-        fill="none"></path>
-    </g>
-  </svg>
+  <!-- The streaks are pre-drawn images (scripts/redlight.mjs): the browser slides them as
+       ready-made layers instead of re-blurring an SVG on every frame. -->
+  <img class="flow flow-a" src={flowA.src} width={flowA.width} height={flowA.height} alt="" decoding="async" fetchpriority="low" />
+  <img class="flow flow-b" src={flowB.src} width={flowB.width} height={flowB.height} alt="" decoding="async" fetchpriority="low" />
 </div>
 
 <style>
@@ -98,18 +55,21 @@ const { variant = 'hero' } = Astro.props;
   }
 
   /* Larger than the hero so the drifting light never shows an edge. */
-  svg {
+  .flow {
     position: absolute;
     inset: -12%;
     width: 124%;
     height: 124%;
+    max-width: none;
+    object-fit: cover;
+    will-change: transform;
   }
 
   @media (max-width: 700px) {
     .redlight::before {
       background: linear-gradient(180deg, rgb(var(--bg-rgb) / 0.05) 0%, rgb(var(--bg-rgb) / 0.55) 50%, rgb(var(--bg-rgb) / 0.15) 100%);
     }
-    svg {
+    .flow {
       /* translate and scale combine with the drift animation's transform. */
       translate: 0 4%;
       scale: 1.9;

@@ -14,6 +14,7 @@ const { extras, contact } = t(lang);
   class="newsletter"
   action={site.formEndpoint}
   method="POST"
+  data-email={site.email}
   data-newsletter
   data-sending={contact.sending}
   data-success={extras.newsletterSuccess}
@@ -42,12 +43,15 @@ const { extras, contact } = t(lang);
 </form>
 
 <script>
+  import { emailFromForm, formNotSetUp } from '../lib/forms';
   document.querySelectorAll<HTMLFormElement>('[data-newsletter]').forEach((form) => {
     const status = form.querySelector<HTMLElement>('.status')!;
     const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
     const label = button.textContent;
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
+      // No form service yet: hand the sign-up to the visitor's email app rather than lose it.
+      if (formNotSetUp(form.action)) return emailFromForm(form, form.dataset.email ?? '');
       button.disabled = true;
       button.textContent = form.dataset.sending ?? '';
       status.textContent = '';

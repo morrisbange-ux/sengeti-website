@@ -320,15 +320,28 @@ const caseStudies = (await getNews(lang)).filter((p) => p.data.type === 'case-st
   // Moves the lit patch of the hero grid with the pointer.
   const hero = document.querySelector<HTMLElement>('.hero');
   if (hero && matchMedia('(hover: hover) and (pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const spot = hero.querySelector<HTMLElement>('.grid-spot');
+    const grid = hero.querySelector<HTMLElement>('.line-grid');
+    const g = grid ? parseFloat(getComputedStyle(grid).backgroundSize) || 64 : 64;
+    let raf = 0, x = 0, y = 0;
     hero.addEventListener('pointermove', (e) => {
       const r = hero.getBoundingClientRect();
-      hero.style.setProperty('--hx', `${e.clientX - r.left}px`);
-      hero.style.setProperty('--hy', `${e.clientY - r.top}px`);
+      x = e.clientX - r.left;
+      y = e.clientY - r.top;
+      if (raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (!spot) return;
+        // The patch glides with the pointer; its own lines shift back so they stay on the
+        // hero's lines (multiples of 64px from its top-left corner). Only 480px repaints.
+        const sx = x - 240, sy = y - 240;
+        const mod = (n: number) => ((n % g) + g) % g;
+        spot.style.transform = `translate3d(${sx}px, ${sy}px, 0)`;
+        spot.style.backgroundPosition = `${-mod(sx)}px ${-mod(sy)}px`;
+        hero.classList.add('lit');
+      });
     });
-    hero.addEventListener('pointerleave', () => {
-      hero.style.removeProperty('--hx');
-      hero.style.removeProperty('--hy');
-    });
+    hero.addEventListener('pointerleave', () => hero.classList.remove('lit'));
   }
 </script>
 
@@ -368,13 +381,11 @@ const caseStudies = (await getNews(lang)).filter((p) => p.data.type === 'case-st
     padding: 5px 14px 5px 5px;
     border: 1px solid var(--border);
     border-radius: 999px;
-    background: rgb(var(--tint) / 0.04);
+    background: linear-gradient(rgb(var(--tint) / 0.04), rgb(var(--tint) / 0.04)), rgb(var(--bg-rgb) / 0.6);
     box-shadow: inset 0 1px 0 rgb(var(--tint) / 0.05);
     color: var(--text);
     font-size: 0.88rem;
     text-decoration: none;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
     animation: hero-in 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
     transition: border-color 0.2s, background-color 0.2s;
   }
@@ -993,14 +1004,23 @@ const caseStudies = (await getNews(lang)).filter((p) => p.data.type === 'case-st
   /* The grid lights up under the pointer, like a torch on a blueprint. */
   .grid-spot {
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: 0;
+    width: 480px;
+    height: 480px;
     pointer-events: none;
     background-image:
       linear-gradient(rgb(255 49 48 / 0.35) 1px, transparent 1px),
       linear-gradient(90deg, rgb(255 49 48 / 0.35) 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: radial-gradient(240px circle at var(--hx, -500px) var(--hy, -500px), #000, transparent 70%);
-    -webkit-mask-image: radial-gradient(240px circle at var(--hx, -500px) var(--hy, -500px), #000, transparent 70%);
+    mask-image: radial-gradient(closest-side, #000, transparent);
+    -webkit-mask-image: radial-gradient(closest-side, #000, transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+    will-change: transform;
+  }
+
+  .hero.lit .grid-spot {
     opacity: 0.8;
   }
 
@@ -1279,14 +1299,14 @@ const caseStudies = (await getNews(lang)).filter((p) => p.data.type === 'case-st
   .orb-a {
     left: -80px;
     top: -120px;
-    background: rgb(255 49 48 / 0.45);
+    background: radial-gradient(closest-side, rgb(255 49 48 / 0.45), rgb(255 49 48 / 0.15) 50%, transparent);
     animation: orb-a 14s ease-in-out infinite alternate;
   }
 
   .orb-b {
     right: -100px;
     bottom: -160px;
-    background: rgb(255 122 61 / 0.35);
+    background: radial-gradient(closest-side, rgb(255 122 61 / 0.35), rgb(255 122 61 / 0.12) 50%, transparent);
     animation: orb-b 18s ease-in-out infinite alternate;
   }
 
@@ -1303,11 +1323,11 @@ const caseStudies = (await getNews(lang)).filter((p) => p.data.type === 'case-st
   }
 
   :global(:root[data-theme='light']) .orb-a {
-    background: rgb(255 49 48 / 0.22);
+    background: radial-gradient(closest-side, rgb(255 49 48 / 0.22), rgb(255 49 48 / 0.07) 50%, transparent);
   }
 
   :global(:root[data-theme='light']) .orb-b {
-    background: rgb(255 122 61 / 0.2);
+    background: radial-gradient(closest-side, rgb(255 122 61 / 0.2), rgb(255 122 61 / 0.06) 50%, transparent);
   }
 
   @media (prefers-reduced-motion: reduce) {

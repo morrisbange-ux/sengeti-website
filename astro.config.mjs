@@ -17,5 +17,7 @@ export default defineConfig({
     '/fr/products/attendance': '/fr/products/sengetiedu',
     '/pt/products/attendance': '/pt/products/sengetiedu',
   },
+  // The developer toolbar only shows when running `npm run dev`; off so local testing looks like the real site.
+  devToolbar: { enabled: false },
   integrations: [sitemap(), ogImages()],
 });

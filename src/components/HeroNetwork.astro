@@ -61,16 +61,32 @@
 
     const light = () => document.documentElement.dataset.theme === 'light';
 
+    // Glows are drawn once into small sprites and stamped, instead of building a gradient per dot per frame.
+    const sprite = (size: number, stops: [number, string][]) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = size * 2;
+      const g = c.getContext('2d')!;
+      const rg = g.createRadialGradient(size, size, 0, size, size, size);
+      for (const [o, col] of stops) rg.addColorStop(o, col);
+      g.fillStyle = rg;
+      g.fillRect(0, 0, size * 2, size * 2);
+      return c;
+    };
+    const hubGlow = sprite(14, [[0, 'rgb(255 49 48 / 0.55)'], [1, 'rgb(255 49 48 / 0)']]);
+    const pulseGlow = sprite(9, [[0, 'rgb(255 170 150 / 1)'], [0.35, 'rgb(255 49 48 / 0.7)'], [1, 'rgb(255 49 48 / 0)']]);
+    let dt = 1;
+
     const resize = () => {
       const r = host.getBoundingClientRect();
-      dpr = Math.min(2, devicePixelRatio || 1);
+      // 1.5x is plenty for soft dots and hairlines, and draws far fewer pixels than 2x or 3x.
+      dpr = Math.min(1.5, devicePixelRatio || 1);
       w = r.width;
       h = r.height;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       link = w < 700 ? 110 : 150;
-      const count = Math.max(26, Math.min(78, Math.round((w * h) / 15000)));
+      const count = Math.max(24, Math.min(64, Math.round((w * h) / 17000)));
       nodes = Array.from({ length: count }, () => ({
         x: Math.random() * w,
         y: Math.random() * h,
@@ -95,23 +111,23 @@
             n.vy += dy * f * 0.05;
           }
         }
-        n.vx *= 0.985;
-        n.vy *= 0.985;
+        n.vx *= Math.pow(0.985, dt);
+        n.vy *= Math.pow(0.985, dt);
         // Keep a minimum drift so the network never freezes.
         const sp = Math.hypot(n.vx, n.vy);
         if (sp < 0.08) {
           n.vx += (Math.random() - 0.5) * 0.04;
           n.vy += (Math.random() - 0.5) * 0.04;
         }
-        n.x += n.vx;
-        n.y += n.vy;
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
         if (n.x < -20) n.x = w + 20;
         if (n.x > w + 20) n.x = -20;
         if (n.y < -20) n.y = h + 20;
         if (n.y > h + 20) n.y = -20;
       }
       // Now and then, a new piece of work sets off along a link.
-      if (pulses.length < 14 && Math.random() < 0.09) {
+      if (pulses.length < 14 && Math.random() < 0.09 * dt) {
         const a = Math.floor(Math.random() * nodes.length);
         let best = -1, bestD = Infinity;
         for (let j = 0; j < nodes.length; j++) {
@@ -129,8 +145,8 @@
       const line = lt ? '20 20 26' : '255 255 255';
       const lineA = lt ? 0.22 : 0.16;
 
-      // Links between neighbours.
-      ctx.lineWidth = 1;
+      // Links between neighbours, sorted into four strengths so each strength is one stroke.
+      const buckets: number[][] = [[], [], [], []];
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
         for (let j = i + 1; j < nodes.length; j++) {
@@ -139,13 +155,20 @@
           const d2 = dx * dx + dy * dy;
           if (d2 > link * link) continue;
           const k = 1 - Math.sqrt(d2) / link;
-          ctx.strokeStyle = `rgb(${line} / ${(k * lineA).toFixed(3)})`;
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.stroke();
+          buckets[Math.min(3, Math.floor(k * 4))].push(a.x, a.y, b.x, b.y);
         }
       }
+      ctx.lineWidth = 1;
+      buckets.forEach((seg, bi) => {
+        if (!seg.length) return;
+        ctx.strokeStyle = `rgb(${line} / ${(((bi + 0.5) / 4) * lineA).toFixed(3)})`;
+        ctx.beginPath();
+        for (let q = 0; q < seg.length; q += 4) {
+          ctx.moveTo(seg[q], seg[q + 1]);
+          ctx.lineTo(seg[q + 2], seg[q + 3]);
+        }
+        ctx.stroke();
+      });
 
       // Bright red links from the pointer to the points it is near.
       if (pointer.on) {
@@ -170,16 +193,10 @@
           ctx.beginPath();
           ctx.arc(n.x, n.y, 4 + (1 - n.flash) * 16, 0, Math.PI * 2);
           ctx.stroke();
-          if (!calm) n.flash *= 0.94;
+          if (!calm) n.flash *= Math.pow(0.94, dt);
         }
         if (n.hub) {
-          const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, 14);
-          g.addColorStop(0, 'rgb(255 49 48 / 0.55)');
-          g.addColorStop(1, 'rgb(255 49 48 / 0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(n.x, n.y, 14, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.drawImage(hubGlow, n.x - 14, n.y - 14);
           ctx.fillStyle = '#ff3130';
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.r + 1.2, 0, Math.PI * 2);
@@ -197,7 +214,7 @@
         const p = pulses[i];
         const a = nodes[p.a], b = nodes[p.b];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (!calm) p.t += p.speed;
+        if (!calm) p.t += p.speed * dt;
         if (p.t >= 1 || d > link * 1.15) {
           // On arrival the target lights up and may pass the work on.
           if (p.t >= 1) nodes[p.b].flash = 1;
@@ -218,26 +235,29 @@
         ctx.moveTo(tx, ty);
         ctx.lineTo(x, y);
         ctx.stroke();
-        const g = ctx.createRadialGradient(x, y, 0, x, y, 9);
-        g.addColorStop(0, 'rgb(255 170 150 / 1)');
-        g.addColorStop(0.35, 'rgb(255 49 48 / 0.7)');
-        g.addColorStop(1, 'rgb(255 49 48 / 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x, y, 9, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.drawImage(pulseGlow, x - 9, y - 9);
       }
     };
 
     resize();
     let visible = true;
     let raf = 0;
-    const loop = () => {
+    let last = 0;
+    // About 30 frames a second: the drift is slow, so it looks the same and costs half.
+    const loop = (now: number) => {
       raf = 0;
-      if (!visible || document.hidden) return;
+      // Lite mode: leave the last frame on screen as a still picture.
+      if (document.documentElement.classList.contains('lite')) return;
+      if (!visible || document.hidden) {
+        last = 0;
+        return;
+      }
+      raf = requestAnimationFrame(loop);
+      if (last && now - last < 31) return;
+      dt = last ? Math.min(4, (now - last) / 16.67) : 1;
+      last = now;
       step();
       draw();
-      raf = requestAnimationFrame(loop);
     };
     const start = () => {
       if (!raf && !calm) raf = requestAnimationFrame(loop);

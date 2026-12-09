@@ -59,6 +59,13 @@ const jsonLd = [organization, ...schema];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <script is:inline>
       document.documentElement.classList.add('js');
+      // Lite mode for modest devices or data saver: the background holds still (see motion.css).
+      try {
+        const n = navigator;
+        if (n.connection?.saveData || (n.deviceMemory && n.deviceMemory <= 2) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2)) {
+          document.documentElement.classList.add('lite');
+        }
+      } catch {}
       // Apply a saved light/dark choice before the page paints, so it never flashes.
       try {
         const theme = localStorage.getItem('theme');
@@ -156,12 +163,31 @@ const jsonLd = [organization, ...schema];
         items.forEach((el) => el.classList.add('is-visible'));
       }
 
+      // If the first second and a half after load runs slowly, switch to lite mode for this visit.
+      if (!document.documentElement.classList.contains('lite')) {
+        const times: number[] = [];
+        let prev = 0;
+        const sample = (now: number) => {
+          if (prev) times.push(now - prev);
+          prev = now;
+          if (times.length < 90) return requestAnimationFrame(sample);
+          if (document.hidden) return;
+          const sorted = times.sort((a, b) => a - b);
+          if (sorted[Math.floor(sorted.length / 2)] > 26) document.documentElement.classList.add('lite');
+        };
+        addEventListener('load', () => setTimeout(() => requestAnimationFrame(sample), 400), { once: true });
+      }
+
       const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
       const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       // Header gets its glowing edge once the page has scrolled.
       const header = document.querySelector('.site-header');
-      const onScroll = () => header?.classList.toggle('scrolled', scrollY > 12);
+      let scrolled: boolean | null = null;
+      const onScroll = () => {
+        const now = scrollY > 12;
+        if (now !== scrolled) header?.classList.toggle('scrolled', (scrolled = now));
+      };
       addEventListener('scroll', onScroll, { passive: true });
       onScroll();
 
@@ -194,8 +220,18 @@ const jsonLd = [organization, ...schema];
         document.documentElement.addEventListener('pointerleave', () => light?.classList.remove('on'));
 
         // Cards: spotlight position and a gentle 3D tilt towards the pointer.
+        // Work is batched to once per frame, however fast pointer events arrive.
         let lastCard: HTMLElement | null = null;
-        document.addEventListener('pointermove', (e) => {
+        let pending: PointerEvent | null = null;
+        document.addEventListener('pointermove', (ev) => {
+          if (!pending) requestAnimationFrame(() => {
+            const e = pending!;
+            pending = null;
+            tilt(e);
+          });
+          pending = ev;
+        }, { passive: true });
+        const tilt = (e: PointerEvent) => {
           const card = (e.target as Element).closest?.<HTMLElement>('.card-hover');
           if (lastCard && lastCard !== card) {
             lastCard.classList.remove('tilting');
@@ -214,7 +250,7 @@ const jsonLd = [organization, ...schema];
           card.style.setProperty('--rx', `${((0.5 - py) * k).toFixed(2)}deg`);
           card.style.setProperty('--ry', `${((px - 0.5) * k).toFixed(2)}deg`);
           card.classList.add('tilting');
-        }, { passive: true });
+        };
 
         // Buttons lean a little towards the pointer, like a magnet.
         document.querySelectorAll<HTMLElement>('.btn').forEach((btn) => {
