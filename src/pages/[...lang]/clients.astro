@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RedLight from '../../components/RedLight.astro';
-import ClientMap, { type MapPin } from '../../components/ClientMap.astro';
+import ClientGlobe, { type GlobePin } from '../../components/ClientGlobe.astro';
 import { langPaths, localizePath, type Lang } from '../../i18n';
 import { clientsPage, editionNames } from '../../i18n/pages/clients';
 import { getClients } from '../../lib/content';
@@ -16,22 +16,65 @@ const clients = await getClients();
 const editions = ['campus', 'senior', 'junior'] as const;
 
 const place = (d: (typeof clients)[number]['data']) =>
-  [c.kinds[d.kind], d.town].filter(Boolean).join(' · ');
+  [c.kinds[d.kind], [d.town, d.country !== 'Zimbabwe' && d.country].filter(Boolean).join(', ')]
+    .filter(Boolean)
+    .join(' · ');
+// Two-letter code for a country name ("Poland" -> "PL"), so its outline can light up.
+const english = new Intl.DisplayNames(['en'], { type: 'region' });
+const aliases: Record<string, string> = { 'dr congo': 'CD', drc: 'CD', uae: 'AE' };
+const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const codeByName = new Map<string, string>();
+for (const a of letters)
+  for (const b of letters) {
+    const name = english.of(a + b);
+    if (name && name !== a + b) codeByName.set(name.toLowerCase(), a + b);
+  }
+const codeOf = (country?: string) => {
+  const key = country?.toLowerCase() ?? '';
+  return aliases[key] ?? codeByName.get(key);
+};
 
-const pins: MapPin[] = clients
-  .filter((cl) => cl.data.location)
-  .map((cl) => ({
-    id: cl.id,
-    name: cl.data.name,
-    logo: cl.data.logo,
-    place: place(cl.data),
-    edition: cl.data.edition,
-    editionName: cl.data.edition && editionNames[cl.data.edition],
-    lat: cl.data.location!.lat,
-    lng: cl.data.location!.lng,
-    country: cl.data.country,
-    mapUrl: cl.data.mapUrl,
-  }));
+const officePins: GlobePin[] = site.locations.map((l) => ({
+  id: `office-${l.city.toLowerCase()}`,
+  name: `${l.city}, ${l.country}`,
+  place: c.office,
+  lat: 0,
+  lng: 0,
+  code: l.countryCode,
+  mapUrl: l.mapUrl,
+  office: true,
+}));
+// Office coordinates, for the pins and the arcs.
+const officeAt: Record<string, [number, number]> = {
+  mutare: [-18.9707, 32.6709],
+  harare: [-17.8292, 31.0522],
+  nairobi: [-1.2921, 36.8219],
+  kinshasa: [-4.4419, 15.2663],
+  dubai: [25.2048, 55.2708],
+};
+for (const o of officePins) {
+  const at = officeAt[o.id.replace('office-', '')];
+  if (at) [o.lat, o.lng] = at;
+}
+
+const pins: GlobePin[] = [
+  ...clients
+    .filter((cl) => cl.data.location)
+    .map((cl) => ({
+      id: cl.id,
+      name: cl.data.name,
+      logo: cl.data.logo,
+      place: place(cl.data),
+      edition: cl.data.edition,
+      editionName: cl.data.edition && editionNames[cl.data.edition],
+      lat: cl.data.location!.lat,
+      lng: cl.data.location!.lng,
+      code: codeOf(cl.data.country),
+      mapUrl: cl.data.mapUrl,
+      url: cl.data.url,
+    })),
+  ...officePins.filter((o) => o.lat || o.lng),
+];
 
 const towns = new Set(clients.map((cl) => cl.data.town).filter(Boolean));
 const editionsInUse = new Set(clients.map((cl) => cl.data.edition).filter(Boolean));
@@ -186,10 +229,27 @@ const schema = [
                   {c.other}
                 </li>
               )}
+              <li class="office">
+                <i aria-hidden="true" />
+                {c.offices}
+              </li>
             </ul>
+            <div class="offices">
+              <h3>{c.offices}</h3>
+              <ul>
+                {officePins.map((o) => (
+                  <li>
+                    <button type="button" data-show={o.id}>
+                      <i aria-hidden="true" />
+                      {o.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
           <div class="map-box" data-reveal>
-            <ClientMap lang={lang} pins={pins} />
+            <ClientGlobe lang={lang} pins={pins} />
           </div>
         </div>
       </section>
@@ -311,7 +371,7 @@ const schema = [
   }
 
   .other {
-    --c: var(--white);
+    --c: #38bdf8;
   }
 
   .count {
@@ -355,6 +415,57 @@ const schema = [
   }
 
   /* Logos sit on white so any client's colours look right in both themes. */
+  .offices {
+    margin-top: 26px;
+  }
+
+  .offices h3 {
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .offices ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .offices button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .offices button:hover {
+    border-color: var(--red);
+  }
+
+  .offices i,
+  .legend .office i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+    background: #fff;
+    box-shadow: 0 0 0 2px var(--red);
+    transform: rotate(45deg);
+  }
+
   .tile {
     display: grid;
     place-items: center;
@@ -440,6 +551,14 @@ const schema = [
   .map-layout {
     display: grid;
     gap: 28px;
+  }
+
+  @media (min-width: 1000px) {
+    .map-layout {
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+      align-items: center;
+      gap: 48px;
+    }
   }
 
   .map-copy {

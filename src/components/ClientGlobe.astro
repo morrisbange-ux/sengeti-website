@@ -1,0 +1,999 @@
+---
+/**
+ * The clients globe: a 3D Earth drawn on a canvas, with a pin for every client and
+ * office. Drag to turn it, pinch or Ctrl/⌘ + scroll to zoom, arrow keys and +/- too.
+ * Arcs link each client to the nearest Sengeti office. Outlines load only when the
+ * globe comes into view (src/lib/globe-data.ts, built by scripts/globe-data.mjs).
+ */
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { clientsPage } from '../i18n/pages/clients';
+import type { Lang } from '../i18n';
+
+export interface GlobePin {
+  id: string;
+  name: string;
+  logo?: ImageMetadata;
+  place: string;
+  edition?: 'campus' | 'senior' | 'junior';
+  editionName?: string;
+  lat: number;
+  lng: number;
+  /** Two-letter country code, so the country can light up. */
+  code?: string;
+  mapUrl?: string;
+  url?: string;
+  office?: boolean;
+}
+
+interface Props {
+  lang: Lang;
+  pins: GlobePin[];
+}
+
+const { lang, pins } = Astro.props;
+const c = clientsPage[lang];
+const data = pins.map(({ logo, ...p }) => p);
+---
+
+<div
+  class="globe force-dark"
+  data-globe
+  data-pins={JSON.stringify(data)}
+  data-hint-wheel={c.hintWheel}
+  data-hint-mac={c.hintWheelMac}
+>
+  <div
+    class="stage"
+    tabindex="0"
+    role="application"
+    aria-roledescription={c.globeRole}
+    aria-label={`${c.mapLabel}. ${c.mapKeys}`}
+  >
+    <canvas aria-hidden="true"></canvas>
+    <div class="pins">
+      {
+        pins.map((p) => (
+          <button
+            type="button"
+            class:list={['pin', p.office ? 'office' : (p.edition ?? 'other')]}
+            data-pin={p.id}
+            data-edition={p.office ? 'office' : (p.edition ?? 'other')}
+            aria-label={`${p.name}, ${p.place}`}
+            hidden
+          >
+            <span class="dot" aria-hidden="true" />
+          </button>
+        ))
+      }
+    </div>
+    <p class="hint" data-hint aria-hidden="true"></p>
+  </div>
+
+  {
+    pins.map((p) => (
+      <div class="card" data-card={p.id} role="dialog" aria-label={p.name} hidden>
+        <button type="button" class="close" data-close aria-label={c.close}>
+          ×
+        </button>
+        <div class="card-head">
+          {p.logo ? (
+            <span class="card-logo">
+              <Image src={p.logo} alt="" width={56} height={56} fit="contain" densities={[1, 2]} />
+            </span>
+          ) : (
+            <span class="card-logo mark" aria-hidden="true">
+              S
+            </span>
+          )}
+          <div>
+            <h3>{p.name}</h3>
+            <p>{p.place}</p>
+          </div>
+        </div>
+        {p.edition && p.editionName && (
+          <span class:list={['chip', p.edition]}>
+            {c.usesEdition} {p.editionName}
+          </span>
+        )}
+        <div class="card-links">
+          {p.url && (
+            <a href={p.url} target="_blank" rel="noopener">
+              {c.website} ↗
+            </a>
+          )}
+          {p.mapUrl && (
+            <a href={p.mapUrl} target="_blank" rel="noopener">
+              {c.openInMaps} ↗
+            </a>
+          )}
+        </div>
+      </div>
+    ))
+  }
+
+  <div class="controls">
+    <button type="button" data-zoom="1" aria-label={c.zoomIn}>+</button>
+    <button type="button" data-zoom="-1" aria-label={c.zoomOut}>−</button>
+    <button type="button" data-reset aria-label={c.showAll}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"
+        ><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path></svg
+      >
+    </button>
+    <button type="button" data-spin aria-pressed="true" aria-label={c.spin}>
+      <svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+        ><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg
+      >
+      <svg class="i-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+        ><path d="M8 5v14l11-7z"></path></svg
+      >
+    </button>
+  </div>
+</div>
+
+<script>
+  type Pin = {
+    id: string;
+    name: string;
+    lat: number;
+    lng: number;
+    code?: string;
+    edition?: string;
+    office?: boolean;
+  };
+
+  const RAD = Math.PI / 180;
+  const vec = (lat: number, lng: number): [number, number, number] => [
+    Math.cos(lat * RAD) * Math.cos(lng * RAD),
+    Math.cos(lat * RAD) * Math.sin(lng * RAD),
+    Math.sin(lat * RAD),
+  ];
+  const ease = (t: number) => 1 - Math.pow(1 - t, 3);
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-globe]')) {
+    const pins: Pin[] = JSON.parse(root.dataset.pins || '[]');
+    const stage = root.querySelector<HTMLElement>('.stage')!;
+    const canvas = root.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const hint = root.querySelector<HTMLElement>('[data-hint]')!;
+    const spinBtn = root.querySelector<HTMLButtonElement>('[data-spin]')!;
+    const pinEls = new Map([...root.querySelectorAll<HTMLButtonElement>('[data-pin]')].map((b) => [b.dataset.pin!, b]));
+    const cards = new Map([...root.querySelectorAll<HTMLElement>('[data-card]')].map((el) => [el.dataset.card!, el]));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const lite = () => document.documentElement.classList.contains('lite');
+
+    // Where the globe starts: centred between the pins, leaning towards Africa.
+    const clients = pins.filter((p) => !p.office);
+    const home = { lat: 4, lng: 22 };
+    const view = { lat: home.lat, lng: home.lng, zoom: 1 };
+    let spinning = !reduced;
+    let filter = 'all';
+    let openId: string | null = null;
+    let shapes: { c?: string; v: Float32Array }[] = [];
+    let lit = new Set<string>(pins.map((p) => p.code).filter(Boolean) as string[]);
+    let size = 0;
+    let dpr = 1;
+    let visible = false;
+    let raf = 0;
+    let last = 0;
+    let idleUntil = 0;
+    let fly: { from: typeof view; to: typeof view; t0: number; ms: number } | null = null;
+    const vel = { lat: 0, lng: 0 };
+
+    // Each client is linked to its nearest office.
+    const offices = pins.filter((p) => p.office);
+    const arcs = clients
+      .map((p) => {
+        const a = vec(p.lat, p.lng);
+        let best: Pin | undefined;
+        let bestDot = -2;
+        for (const o of offices) {
+          const b = vec(o.lat, o.lng);
+          const d = a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+          if (d > bestDot && d < 0.99999) {
+            bestDot = d;
+            best = o;
+          }
+        }
+        if (!best) return null;
+        const b = vec(best.lat, best.lng);
+        const omega = Math.acos(Math.min(1, Math.max(-1, bestDot)));
+        const pts: number[] = [];
+        const n = 48;
+        for (let i = 0; i <= n; i++) {
+          const t = i / n;
+          const s = Math.sin(omega);
+          const k1 = Math.sin((1 - t) * omega) / s;
+          const k2 = Math.sin(t * omega) / s;
+          const h = 1 + Math.sin(Math.PI * t) * Math.min(0.35, omega * 0.22);
+          pts.push((a[0] * k1 + b[0] * k2) * h, (a[1] * k1 + b[1] * k2) * h, (a[2] * k1 + b[2] * k2) * h);
+        }
+        return { id: p.id, edition: p.edition ?? 'other', pts };
+      })
+      .filter(Boolean) as { id: string; edition: string; pts: number[] }[];
+
+    const palette = () => {
+      const cs = getComputedStyle(root);
+      return {
+        red: cs.getPropertyValue('--red').trim() || '#ff3131',
+        ocean0: '#1b1b20',
+        ocean1: '#0b0b0e',
+        land: '#34343b',
+        landLit: 'rgba(255, 49, 49, 0.58)',
+        border: 'rgba(255, 255, 255, 0.09)',
+        grid: 'rgba(255, 255, 255, 0.05)',
+      };
+    };
+    let colours = palette();
+
+    // Rotation for the current view: world vector -> screen (x right, y up, z towards you).
+    let sl = 0;
+    let cl = 1;
+    let sp = 0;
+    let cp = 1;
+    const setRot = () => {
+      sl = Math.sin(view.lng * RAD);
+      cl = Math.cos(view.lng * RAD);
+      sp = Math.sin(view.lat * RAD);
+      cp = Math.cos(view.lat * RAD);
+    };
+    const rot = (X: number, Y: number, Z: number) => {
+      const m = X * cl + Y * sl;
+      return [Y * cl - X * sl, cp * Z - sp * m, sp * Z + cp * m];
+    };
+
+    const radius = () => size * 0.42 * view.zoom;
+
+    function resize() {
+      const w = stage.clientWidth;
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      size = w;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(w * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${w}px`;
+      draw();
+    }
+
+    function path(v: Float32Array, R: number, cx: number, cy: number) {
+      let any = false;
+      ctx.beginPath();
+      for (let i = 0; i < v.length; i += 3) {
+        let [x, y, z] = rot(v[i], v[i + 1], v[i + 2]);
+        if (z > 0) any = true;
+        else {
+          // Behind the globe: slide the point to the edge so fills stay closed.
+          const h = Math.hypot(x, y) || 1;
+          x /= h;
+          y /= h;
+        }
+        const px = cx + x * R;
+        const py = cy - y * R;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      return any;
+    }
+
+    function line(points: number[], R: number, cx: number, cy: number, lifted = false) {
+      ctx.beginPath();
+      let pen = false;
+      for (let i = 0; i < points.length; i += 3) {
+        const [x, y, z] = rot(points[i], points[i + 1], points[i + 2]);
+        const show = z > 0 || (lifted && x * x + y * y > 1);
+        if (!show) {
+          pen = false;
+          continue;
+        }
+        const px = cx + x * R;
+        const py = cy - y * R;
+        if (pen) ctx.lineTo(px, py);
+        else ctx.moveTo(px, py);
+        pen = true;
+      }
+      ctx.stroke();
+    }
+
+    const grid: number[][] = [];
+    for (let lat = -60; lat <= 60; lat += 30) {
+      const pts: number[] = [];
+      for (let lng = -180; lng <= 180; lng += 4) pts.push(...vec(lat, lng));
+      grid.push(pts);
+    }
+    for (let lng = -180; lng < 180; lng += 30) {
+      const pts: number[] = [];
+      for (let lat = -90; lat <= 90; lat += 4) pts.push(...vec(lat, lng));
+      grid.push(pts);
+    }
+
+    function draw(time = performance.now()) {
+      if (!size) return;
+      setRot();
+      const R = radius() * dpr;
+      const cx = (size * dpr) / 2;
+      const cy = (size * dpr) / 2;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Glow around the planet.
+      const glow = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.22);
+      glow.addColorStop(0, 'rgba(255, 49, 49, 0.32)');
+      glow.addColorStop(1, 'rgba(255, 49, 49, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Ocean, lit from the top left.
+      const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
+      sea.addColorStop(0, colours.ocean0);
+      sea.addColorStop(1, colours.ocean1);
+      ctx.fillStyle = sea;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.clip();
+
+      ctx.lineWidth = dpr;
+      ctx.strokeStyle = colours.grid;
+      for (const g of grid) line(g, R, cx, cy);
+
+      ctx.lineWidth = 0.8 * dpr;
+      ctx.strokeStyle = colours.border;
+      for (const s of shapes) {
+        if (!path(s.v, R, cx, cy)) continue;
+        ctx.fillStyle = s.c && lit.has(s.c) ? colours.landLit : colours.land;
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Shade the far edge so it reads as a sphere.
+      const shade = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.2, cx, cy, R * 1.02);
+      shade.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
+      shade.addColorStop(0.65, 'rgba(0, 0, 0, 0)');
+      shade.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      ctx.restore();
+
+      // Arcs from each office to its clients, with a moving dash.
+      ctx.lineWidth = 1.6 * dpr;
+      ctx.lineCap = 'round';
+      const dash = 6 * dpr;
+      for (const a of arcs) {
+        if (filter !== 'all' && a.edition !== filter) continue;
+        ctx.strokeStyle = 'rgba(255, 49, 49, 0.35)';
+        ctx.setLineDash([]);
+        line(a.pts, R, cx, cy, true);
+        if (!reduced && !lite()) {
+          ctx.strokeStyle = 'rgba(255, 150, 140, 0.95)';
+          ctx.setLineDash([dash, dash * 5]);
+          ctx.lineDashOffset = -((time / 40) % (dash * 6));
+          line(a.pts, R, cx, cy, true);
+        }
+      }
+      ctx.setLineDash([]);
+
+      // Rim light.
+      ctx.lineWidth = 1.2 * dpr;
+      ctx.strokeStyle = 'rgba(255, 120, 110, 0.35)';
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+
+      placePins();
+    }
+
+    function placePins() {
+      const R = radius();
+      const c0 = size / 2;
+      for (const p of pins) {
+        const el = pinEls.get(p.id)!;
+        const [X, Y, Z] = vec(p.lat, p.lng);
+        const [x, y, z] = rot(X, Y, Z);
+        const px = c0 + x * R;
+        const py = c0 - y * R;
+        const inFilter = p.office || filter === 'all' || (p.edition ?? 'other') === filter;
+        const onView = z > 0.02 && px > -20 && py > -20 && px < size + 20 && py < size + 20;
+        el.hidden = !inFilter;
+        el.classList.toggle('behind', !onView);
+        el.tabIndex = onView ? 0 : -1;
+        el.style.transform = `translate(${px}px, ${py}px) scale(${0.7 + Math.max(0, z) * 0.3})`;
+        const card = cards.get(p.id)!;
+        if (openId === p.id) {
+          card.hidden = !onView;
+          const w = card.offsetWidth;
+          const left = Math.min(Math.max(8, px - w / 2), stage.clientWidth - w - 8);
+          const top = py - card.offsetHeight - 22 < 8 ? py + 22 : py - card.offsetHeight - 22;
+          card.style.transform = `translate(${left}px, ${top}px)`;
+        }
+      }
+    }
+
+    function frame(t: number) {
+      raf = 0;
+      if (!visible) return;
+      const dt = Math.min(64, t - (last || t));
+      last = t;
+      let moving = false;
+      if (fly) {
+        const k = Math.min(1, (t - fly.t0) / fly.ms);
+        const e = ease(k);
+        let dl = fly.to.lng - fly.from.lng;
+        dl = ((dl + 540) % 360) - 180;
+        view.lng = fly.from.lng + dl * e;
+        view.lat = fly.from.lat + (fly.to.lat - fly.from.lat) * e;
+        view.zoom = fly.from.zoom + (fly.to.zoom - fly.from.zoom) * e;
+        if (k >= 1) fly = null;
+        moving = true;
+      } else if (Math.abs(vel.lng) > 0.002 || Math.abs(vel.lat) > 0.002) {
+        view.lng -= vel.lng * dt;
+        view.lat = Math.max(-75, Math.min(75, view.lat + vel.lat * dt));
+        vel.lng *= 0.94;
+        vel.lat *= 0.94;
+        moving = true;
+      } else if (spinning && !openId && t > idleUntil && !dragging && !lite()) {
+        view.lng += dt * 0.006;
+        moving = true;
+      }
+      const animateArcs = arcs.length > 0 && !reduced && !lite();
+      draw(t);
+      if (moving || animateArcs) raf = requestAnimationFrame(frame);
+    }
+
+    const kick = () => {
+      if (!raf && visible) raf = requestAnimationFrame(frame);
+      else if (!visible) draw();
+    };
+    const pause = (ms = 5000) => (idleUntil = performance.now() + ms);
+
+    function flyTo(lat: number, lng: number, zoom: number) {
+      pause(8000);
+      vel.lat = vel.lng = 0;
+      const to = { lat: Math.max(-70, Math.min(70, lat)), lng, zoom };
+      if (reduced) {
+        Object.assign(view, to);
+        draw();
+        return;
+      }
+      fly = { from: { ...view }, to, t0: performance.now(), ms: 1100 };
+      kick();
+    }
+
+    const zoomBy = (f: number) => {
+      view.zoom = Math.max(0.8, Math.min(5, view.zoom * f));
+      pause();
+      kick();
+    };
+
+    function open(id: string | null, focusCard = false) {
+      if (openId) cards.get(openId)!.hidden = true;
+      pinEls.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      openId = id;
+      if (!id) return kick();
+      const p = pins.find((x) => x.id === id)!;
+      pinEls.get(id)!.setAttribute('aria-expanded', 'true');
+      const card = cards.get(id)!;
+      card.hidden = false;
+      flyTo(p.lat, p.lng, Math.max(view.zoom, 1.7));
+      if (focusCard) card.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
+    }
+
+    // Dragging, with a little inertia.
+    let dragging = false;
+    const points = new Map<number, { x: number; y: number }>();
+    let pinchStart = 0;
+    let pinchZoom = 1;
+    let lastMove = { x: 0, y: 0, t: 0 };
+    stage.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('.pin')) return;
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      stage.setPointerCapture(e.pointerId);
+      dragging = true;
+      fly = null;
+      vel.lat = vel.lng = 0;
+      lastMove = { x: e.clientX, y: e.clientY, t: performance.now() };
+      if (points.size === 2) {
+        const [a, b] = [...points.values()];
+        pinchStart = Math.hypot(a.x - b.x, a.y - b.y);
+        pinchZoom = view.zoom;
+      }
+      stage.classList.add('grabbing');
+    });
+    stage.addEventListener('pointermove', (e) => {
+      const prev = points.get(e.pointerId);
+      if (!prev) return;
+      points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (points.size === 2) {
+        const [a, b] = [...points.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (pinchStart) view.zoom = Math.max(0.8, Math.min(5, pinchZoom * (d / pinchStart)));
+        kick();
+        return;
+      }
+      const k = 180 / (Math.PI * radius());
+      const dx = e.clientX - prev.x;
+      const dy = e.clientY - prev.y;
+      view.lng -= dx * k;
+      view.lat = Math.max(-75, Math.min(75, view.lat + dy * k));
+      const now = performance.now();
+      const dt = Math.max(1, now - lastMove.t);
+      vel.lng = ((e.clientX - lastMove.x) * k) / dt;
+      vel.lat = ((e.clientY - lastMove.y) * k) / dt;
+      lastMove = { x: e.clientX, y: e.clientY, t: now };
+      pause();
+      kick();
+    });
+    const end = (e: PointerEvent) => {
+      points.delete(e.pointerId);
+      if (points.size < 2) pinchStart = 0;
+      if (points.size) return;
+      dragging = false;
+      stage.classList.remove('grabbing');
+      if (performance.now() - lastMove.t > 80) vel.lat = vel.lng = 0;
+      kick();
+    };
+    stage.addEventListener('pointerup', end);
+    stage.addEventListener('pointercancel', end);
+
+    // Zoom with Ctrl/⌘ + scroll; plain scrolling keeps moving the page.
+    let hintTimer = 0;
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+    const showHint = (text: string) => {
+      hint.textContent = text;
+      hint.classList.add('show');
+      clearTimeout(hintTimer);
+      hintTimer = window.setTimeout(() => hint.classList.remove('show'), 1400);
+    };
+    stage.addEventListener(
+      'wheel',
+      (e) => {
+        if (!(e.ctrlKey || e.metaKey)) return showHint(mac ? root.dataset.hintMac! : root.dataset.hintWheel!);
+        e.preventDefault();
+        zoomBy(Math.exp(-e.deltaY * 0.0022));
+      },
+      { passive: false },
+    );
+
+    stage.addEventListener('keydown', (e) => {
+      if (e.target !== stage) return;
+      const step = 12 / view.zoom;
+      const keys: Record<string, () => void> = {
+        ArrowLeft: () => (view.lng -= step),
+        ArrowRight: () => (view.lng += step),
+        ArrowUp: () => (view.lat = Math.min(75, view.lat + step)),
+        ArrowDown: () => (view.lat = Math.max(-75, view.lat - step)),
+        '+': () => zoomBy(1.25),
+        '=': () => zoomBy(1.25),
+        '-': () => zoomBy(0.8),
+        '0': () => flyTo(home.lat, home.lng, 1),
+      };
+      const fn = keys[e.key];
+      if (!fn) return;
+      e.preventDefault();
+      fn();
+      pause();
+      kick();
+    });
+
+    for (const [id, el] of pinEls) {
+      el.addEventListener('click', () => open(openId === id ? null : id, true));
+    }
+    root.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-close]')) {
+        const id = openId;
+        open(null);
+        if (id) pinEls.get(id)?.focus({ preventScroll: true });
+      }
+    });
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && openId) {
+        const id = openId;
+        open(null);
+        pinEls.get(id)?.focus({ preventScroll: true });
+      }
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-zoom]').forEach((b) =>
+      b.addEventListener('click', () => zoomBy(b.dataset.zoom === '1' ? 1.35 : 0.74)),
+    );
+    root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      open(null);
+      flyTo(home.lat, home.lng, 1);
+    });
+    const syncSpin = () => spinBtn.setAttribute('aria-pressed', String(spinning));
+    syncSpin();
+    spinBtn.addEventListener('click', () => {
+      spinning = !spinning;
+      syncSpin();
+      idleUntil = 0;
+      kick();
+    });
+
+    document.addEventListener('client-map:filter', (e) => {
+      filter = (e as CustomEvent<string>).detail;
+      if (openId) {
+        const p = pins.find((x) => x.id === openId);
+        if (p && !p.office && filter !== 'all' && (p.edition ?? 'other') !== filter) open(null);
+      }
+      kick();
+    });
+    document.addEventListener('client-map:open', (e) => {
+      const id = (e as CustomEvent<string>).detail;
+      if (pinEls.has(id)) open(id);
+    });
+
+    // Redraw when the theme changes, since the red comes from the page.
+    new MutationObserver(() => {
+      colours = palette();
+      draw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+
+    new ResizeObserver(resize).observe(stage);
+
+    // Load the outlines and start moving only once the globe is near the screen.
+    let loaded = false;
+    new IntersectionObserver(
+      async ([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && !loaded) {
+          loaded = true;
+          const { shapes: raw } = await import('../lib/globe-data');
+          shapes = raw.flatMap((s) =>
+            s.r.map((r) => {
+              const v = new Float32Array((r.length / 2) * 3);
+              for (let i = 0, j = 0; i < r.length; i += 2, j += 3) {
+                const [X, Y, Z] = vec(r[i + 1] / 10, r[i] / 10);
+                v[j] = X;
+                v[j + 1] = Y;
+                v[j + 2] = Z;
+              }
+              return { c: s.c, v };
+            }),
+          );
+          root.classList.add('ready');
+        }
+        if (visible) {
+          last = 0;
+          kick();
+        }
+      },
+      { rootMargin: '200px' },
+    ).observe(root);
+
+    resize();
+  }
+</script>
+
+<style>
+  .globe {
+    position: relative;
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .stage {
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    /* Zoomed in, the globe reads as a lens rather than a square. */
+    overflow: hidden;
+    cursor: grab;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    outline: none;
+  }
+
+  .stage:focus-visible {
+    box-shadow: 0 0 0 3px var(--red);
+  }
+
+  .stage.grabbing {
+    cursor: grabbing;
+  }
+
+  canvas {
+    display: block;
+    opacity: 0.2;
+    transition: opacity 0.8s ease;
+  }
+
+  .ready canvas {
+    opacity: 1;
+  }
+
+  .pins {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Pins */
+  .pin {
+    --c: var(--red);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36px;
+    height: 36px;
+    margin: -18px 0 0 -18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    pointer-events: auto;
+    transition: opacity 0.25s;
+  }
+
+  /* Clients sit above offices when they share a town. */
+  .pin:not(.office) {
+    z-index: 1;
+  }
+
+  .pin.behind {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .pin.campus {
+    --c: var(--ed-campus);
+  }
+
+  .pin.senior {
+    --c: var(--ed-senior);
+  }
+
+  .pin.junior {
+    --c: var(--ed-junior);
+  }
+
+  .pin.other {
+    --c: #38bdf8;
+  }
+
+  .dot {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin: -6px 0 0 -6px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow:
+      0 0 0 3px rgb(0 0 0 / 0.55),
+      0 0 14px 2px var(--c);
+  }
+
+  .dot::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 2px solid var(--c);
+    animation: ping 2.4s ease-out infinite;
+  }
+
+  .pin.office .dot {
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 3px;
+    background: #fff;
+    transform: rotate(45deg);
+    box-shadow:
+      0 0 0 2px #ff3131,
+      0 0 12px rgb(255 255 255 / 0.6);
+  }
+
+  .pin.office .dot::after {
+    display: none;
+  }
+
+  .pin:focus-visible .dot,
+  .pin[aria-expanded='true'] .dot {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+
+  @keyframes ping {
+    from {
+      opacity: 0.9;
+      transform: scale(0.6);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.2);
+    }
+  }
+
+  :global(html.lite) .dot::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+
+  /* Info card */
+  .card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 3;
+    width: min(260px, calc(100% - 16px));
+    padding: 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    background: rgb(20 20 23 / 0.94);
+    backdrop-filter: blur(10px);
+    color: var(--white);
+    box-shadow: 0 24px 50px -20px rgb(0 0 0 / 0.8);
+  }
+
+  .card-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding-right: 22px;
+  }
+
+  .card-logo {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .card-logo img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+  }
+
+  .card-logo.mark {
+    background: #ff3131;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.4rem;
+  }
+
+  .card h3 {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+
+  .card p {
+    margin: 2px 0 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+
+  .chip {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    border: 1px solid var(--border-strong);
+  }
+
+  .card-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 10px;
+  }
+
+  .card-links:empty {
+    display: none;
+  }
+
+  .card-links a {
+    color: var(--red-text);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .card-links a:hover {
+    text-decoration: underline;
+  }
+
+  .close {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.08);
+    color: var(--white);
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* Controls */
+  .controls {
+    position: absolute;
+    right: 0;
+    bottom: 4%;
+    display: grid;
+    gap: 6px;
+  }
+
+  .controls button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: rgb(20 20 23 / 0.85);
+    color: var(--white);
+    font-size: 1.15rem;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .controls button:hover {
+    border-color: var(--red);
+  }
+
+  /* On phones the buttons sit in a row under the globe, clear of the page's own buttons. */
+  @media (max-width: 760px) {
+    .controls {
+      position: static;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  }
+
+  [data-spin] .i-play,
+  [data-spin][aria-pressed='false'] .i-pause {
+    display: none;
+  }
+
+  [data-spin][aria-pressed='false'] .i-play {
+    display: block;
+  }
+
+  .hint {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.75);
+    color: #fff;
+    font-size: 0.85rem;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+    transition: opacity 0.2s;
+  }
+
+  .hint.show {
+    opacity: 1;
+  }
+</style>
