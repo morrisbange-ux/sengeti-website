@@ -11,7 +11,7 @@ const { extras, contact } = t(lang);
 ---
 
 <form
-  class="newsletter"
+  class="newsletter arc-red"
   action={site.formEndpoint}
   method="POST"
   data-email={site.email}
@@ -77,12 +77,12 @@ const { extras, contact } = t(lang);
     display: grid;
     gap: 16px 40px;
     align-items: center;
-    padding: clamp(22px, 3vw, 32px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background:
-      radial-gradient(ellipse 60% 120% at 100% 0%, rgb(255 49 48 / 0.16), transparent 70%),
-      var(--surface);
+    padding: clamp(24px, 3.4vw, 40px);
+    border-radius: var(--radius-lg);
+  }
+
+  h2 {
+    color: #0e0e10;
   }
 
   h2 {
@@ -106,16 +106,20 @@ const { extras, contact } = t(lang);
     min-height: 48px;
     font: inherit;
     font-size: 16px;
-    color: var(--text);
-    background: var(--black);
-    border: 1px solid var(--border);
+    color: #0e0e10;
+    background: rgb(255 255 255 / 0.92);
+    border: 1px solid transparent;
     border-radius: 999px;
     padding: 0 18px;
   }
 
+  input[type='email']::placeholder {
+    color: #5e5e66;
+  }
+
   input[type='email']:focus {
-    outline: none;
-    border-color: var(--red);
+    outline: 2px solid #0e0e10;
+    outline-offset: 2px;
   }
 
   .trap {
@@ -133,12 +137,10 @@ const { extras, contact } = t(lang);
     display: none;
   }
 
-  .status[data-state='ok'] {
-    color: var(--green);
-  }
-
+  .status[data-state='ok'],
   .status[data-state='err'] {
-    color: var(--red-text);
+    color: #0e0e10;
+    font-weight: 600;
   }
 
   @media (min-width: 860px) {

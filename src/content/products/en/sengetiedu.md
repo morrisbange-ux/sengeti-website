@@ -2,7 +2,7 @@
 # This product has its own page: src/pages/[...lang]/products/sengetiedu.astro (text in src/i18n/pages/sengetiedu.ts).
 name: SengetiEdu
 tagline: One school platform, from ECD to university.
-summary: Attendance, teaching, results, fees and families on every phone. Three editions, Sengeti Campus for universities and colleges, Sengeti Senior for Forms 1 to 6 and Sengeti Junior for ECD to Grade 7, on one foundation built in Zimbabwe.
+summary: Attendance, teaching, results, fees and families on every phone. Three editions, Sengeti Campus for universities and colleges, Sengeti Senior for Forms 1 to 6 and Sengeti Junior for ECD to Grade 7, on one foundation.
 status: available
 order: 1
 featured: true

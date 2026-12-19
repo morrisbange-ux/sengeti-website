@@ -47,7 +47,7 @@ const en = {
     company: 'Company',
     getInTouch: 'Get in touch',
     followUs: 'Follow us',
-    madeIn: 'Built in Zimbabwe.',
+    madeIn: 'Founded in Dubai, UAE.',
     rights: 'All rights reserved.',
     legal: 'Legal',
     privacy: 'Privacy Policy',
@@ -58,11 +58,11 @@ const en = {
   home: {
     title: 'Sengeti Technologies | Process automation and custom software',
     description:
-      'Sengeti Technologies helps organisations replace slow, manual work with reliable digital systems: process automation, systems integration and custom software, from Zimbabwe to the region.',
+      'Sengeti Technologies helps organisations replace slow, manual work with reliable digital systems: process automation, systems integration and custom software, for organisations wherever they work.',
     eyebrow: 'Automation · Software · Cloud',
     heading: 'We automate the work that',
     headingAccent: 'slows business down.',
-    lead: 'Process automation, systems integration and custom software for organisations in Zimbabwe and beyond. Reliable, affordable and shaped around the way your team already works.',
+    lead: 'Process automation, systems integration and custom software for organisations everywhere. Reliable, affordable and shaped around the way your team already works.',
     primaryCta: 'See our services',
     secondaryCta: 'Talk to us',
     stackLabel: 'We connect with the tools you already use',
@@ -86,7 +86,7 @@ const en = {
     caseStudiesHeading: 'Our work',
     whyHeading: 'Why Sengeti',
     why: [
-      { title: 'Local and accessible', text: 'A Zimbabwean team that knows how organisations in the region run, day to day.' },
+      { title: 'Close and accessible', text: 'A hands-on team that learns how your organisation runs, day to day, wherever you are.' },
       { title: 'Practical and affordable', text: 'Solutions sized to your budget, with value you can see quickly.' },
       { title: 'Mobile first', text: 'Built for phones and patchy connections, and works offline where it matters.' },
       { title: 'Secure by design', text: 'Two-step sign-in, backups, and data kept private and separate.' },
@@ -99,9 +99,9 @@ const en = {
   about: {
     title: 'About us | Sengeti Technologies',
     description:
-      'Sengeti Technologies is a Zimbabwean technology company that helps organisations replace slow, manual work with reliable digital systems. Founded by Morris N. Bangezhano.',
+      'Sengeti Technologies is a technology company that helps organisations replace slow, manual work with reliable digital systems. Founded in Dubai, UAE, by Morris N. Bangezhano.',
     heading: 'Problem finders. Problem automators.',
-    lead: 'Sengeti Technologies is a Zimbabwean technology company that helps organisations replace slow, manual work with reliable digital systems.',
+    lead: 'Sengeti Technologies is a technology company that helps organisations replace slow, manual work with reliable digital systems.',
     storyHeading: 'Who we are',
     story: [
       'We start where the work happens: the paper forms, the spreadsheets, the copy-paste between systems, the approvals that wait in someone’s inbox. Then we automate it.',
@@ -120,7 +120,7 @@ const en = {
     ],
     founderHeading: 'Our founder',
     founderRole: 'Founder',
-    founderText: 'Sengeti Technologies was founded in Mutare, Zimbabwe, by Morris N. Bangezhano.',
+    founderText: 'Morris N. Bangezhano founded Sengeti Technologies in Dubai, UAE.',
     profileHeading: 'Company profile',
     profileText: 'Everything about who we are, what we do and how we work, in one document to read or share.',
     profileButton: 'Download the company profile (PDF)',
@@ -248,8 +248,8 @@ const en = {
         a: "Yes. We use encrypted connections, two-step sign-in, regular backups, and keep each organisation's data private and separate. See our Privacy Policy for details.",
       },
       {
-        q: 'Do you support organisations outside Zimbabwe?',
-        a: 'Yes. We work with organisations in Zimbabwe and neighbouring countries, in English, French and Portuguese.',
+        q: 'Do you work with organisations in other countries?',
+        a: 'Yes. We work with organisations in many countries, remotely and on site, in English, French and Portuguese.',
       },
       {
         q: 'How much does it cost?',
@@ -262,7 +262,7 @@ const en = {
 
   contact: {
     title: 'Contact | Sengeti Technologies',
-    description: 'Contact Sengeti Technologies in Mutare, Zimbabwe, by WhatsApp, phone, email or the contact form.',
+    description: 'Contact Sengeti Technologies by WhatsApp, phone, email or the contact form.',
     heading: 'Contact us',
     lead: "Tell us about the process that eats your time. The first conversation is free.",
     formHeading: 'Send a message',
@@ -376,8 +376,8 @@ const en = {
       },
       {
         id: 'contact',
-        keywords: ['contact', 'email', 'phone', 'call', 'where', 'location', 'office', 'mutare', 'address'],
-        text: 'We are based in Mutare, Zimbabwe, and work across the region. You can reach us by WhatsApp, phone or email.',
+        keywords: ['contact', 'email', 'phone', 'call', 'where', 'location', 'office', 'dubai', 'address'],
+        text: 'Sengeti Technologies was founded in Dubai, UAE, and works with organisations in many countries. You can reach us by WhatsApp, phone or email.',
         link: { label: 'Contact details', href: '/contact' },
       },
       {
@@ -413,7 +413,7 @@ const en = {
       {
         id: 'countries',
         keywords: ['country', 'countries', 'mozambique', 'zambia', 'botswana', 'south africa', 'malawi', 'angola', 'french', 'portuguese', 'language', 'region'],
-        text: 'Yes, we work with organisations in Zimbabwe and neighbouring countries, in English, French and Portuguese.',
+        text: 'Yes, we work with organisations in many countries, in English, French and Portuguese.',
       },
       {
         id: 'demo',
@@ -458,7 +458,7 @@ const en = {
     ai: {
       title: 'AI solutions | Sengeti Technologies',
       description:
-        'Practical artificial intelligence for organisations in Zimbabwe and the region: AI assistants and WhatsApp chatbots, document processing, smart reports, forecasting and knowledge search.',
+        'Practical artificial intelligence for organisations: AI assistants and WhatsApp chatbots, document processing, smart reports, forecasting and knowledge search.',
       eyebrow: 'Artificial intelligence',
       heading: 'Practical AI that',
       headingAccent: 'does real work.',
@@ -568,7 +568,7 @@ const en = {
     automation: {
       title: 'Process automation | Sengeti Technologies',
       description:
-        'Process and workflow automation for organisations in Zimbabwe and the region: approvals, data entry, reports, reminders and integrations that run by themselves.',
+        'Process and workflow automation for organisations: approvals, data entry, reports, reminders and integrations that run by themselves.',
       eyebrow: 'Process automation',
       heading: 'Let the routine work',
       headingAccent: 'run itself.',
@@ -719,6 +719,9 @@ const en = {
     jumpEmail: 'Copy our email address',
     jumpCopied: 'Email address copied',
     jumpWhatsApp: 'Chat on WhatsApp',
+    langSuggest: 'This site is also available in English.',
+    langSwitch: 'View in English',
+    langStay: 'No thanks',
     backToTop: 'Back to top',
   },
 

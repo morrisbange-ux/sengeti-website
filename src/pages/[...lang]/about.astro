@@ -38,7 +38,7 @@ const { about } = dict;
 
   <section class="section top0">
     <div class="container grid grid-2">
-      <div class="card mv" data-reveal>
+      <div class="card mv arc-red" data-reveal>
         <span class="eyebrow">{about.missionHeading}</span>
         <p>{about.mission}</p>
       </div>
@@ -146,6 +146,15 @@ const { about } = dict;
 
   .mv {
     border-top: 3px solid var(--red);
+  }
+
+  .mv.arc-red {
+    border: 0;
+    border-radius: var(--radius-lg);
+  }
+
+  .mv.arc-red p {
+    color: #0e0e10;
   }
 
   .values {

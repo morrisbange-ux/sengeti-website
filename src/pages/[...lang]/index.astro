@@ -56,8 +56,9 @@ const bars = [38, 56, 44, 72, 60, 88, 76];
         <span class="badge-text">{x.badge}</span>
         <Icon name="arrow" size={15} />
       </a>
-      <h1>
-        {home.heading} <span class="serif-accent">{home.headingAccent}</span>
+      <h1 class="rise">
+        {home.heading.split(' ').map((w, i) => <span class="w" style={`--w:${i}`}>{w} </span>)}
+        <span class="serif-accent w" style={`--w:${home.heading.split(' ').length}`}>{home.headingAccent}</span>
       </h1>
       <p class="lead">{home.lead}</p>
       <div class="btn-row">
@@ -353,6 +354,31 @@ const bars = [38, 56, 44, 72, 60, 88, 76];
     )
   }
 
+  <!-- ============ Why Sengeti ============ -->
+  <section class="section why-sec">
+    <div class="container">
+      <div class="arc-red why-panel" data-reveal>
+      <div class="section-head">
+        <span class="eyebrow">{x.kickers.why}</span>
+        <h2>{home.whyHeading}</h2>
+      </div>
+      <div class="why">
+        {
+          home.why.map((w, i) => (
+            <div class="why-item" data-reveal style={`--d:${i}`}>
+              <span class="icon">
+                <Icon name={whyIcons[i % whyIcons.length]} size={20} />
+              </span>
+              <h3>{w.title}</h3>
+              <p class="muted">{w.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ Our work ============ -->
   {
     caseStudies.length > 0 && (
@@ -371,29 +397,6 @@ const bars = [38, 56, 44, 72, 60, 88, 76];
       </section>
     )
   }
-
-  <!-- ============ Why Sengeti ============ -->
-  <section class="section why-sec">
-    <div class="container">
-      <div class="section-head" data-reveal>
-        <span class="eyebrow">{x.kickers.why}</span>
-        <h2>{home.whyHeading}</h2>
-      </div>
-      <div class="why">
-        {
-          home.why.map((w, i) => (
-            <div class="why-item" data-reveal style={`--d:${i}`}>
-              <span class="icon">
-                <Icon name={whyIcons[i % whyIcons.length]} size={20} />
-              </span>
-              <h3>{w.title}</h3>
-              <p class="muted">{w.text}</p>
-            </div>
-          ))
-        }
-      </div>
-    </div>
-  </section>
 
   <SocialProof lang={lang} part="quotes" />
 
@@ -530,6 +533,23 @@ const bars = [38, 56, 44, 72, 60, 88, 76];
     margin-bottom: 0.4em;
   }
 
+  /* The headline rises in word by word. */
+  .rise .w {
+    display: inline-block;
+    white-space: pre;
+    animation: word-in 0.8s calc(var(--w) * 70ms + 0.05s) var(--ease) both;
+  }
+  .rise .serif-accent.w {
+    white-space: normal;
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+      filter: blur(6px);
+    }
+  }
+
   .hero h1 .serif-accent {
     display: inline-block;
     padding-right: 0.06em;
@@ -640,6 +660,42 @@ const bars = [38, 56, 44, 72, 60, 88, 76];
     box-shadow: inset 0 0 0 1px var(--border);
     transform-origin: 50% 0;
     animation: shot-in 1.2s 0.3s var(--ease) both;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* A red light travels around the window's edge. */
+  @property --beam {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  .shot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--beam), transparent 0 72%, rgb(255 49 49 / 0.9) 86%, #ffb199 90%, transparent 96%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: beam 7s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes beam {
+    to {
+      --beam: 360deg;
+    }
+  }
+  :global(.lite) .shot::before {
+    animation: none;
+    opacity: 0;
   }
 
   @keyframes shot-in {
@@ -1743,6 +1799,12 @@ const bars = [38, 56, 44, 72, 60, 88, 76];
   }
 
   /* ============ Why Sengeti ============ */
+  .why-panel {
+    border-radius: var(--radius-lg);
+  }
+  .why-panel .section-head {
+    margin-bottom: clamp(24px, 4vw, 40px);
+  }
   .why {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -1785,8 +1847,12 @@ const bars = [38, 56, 44, 72, 60, 88, 76];
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .shot {
+    .shot,
+    .rise .w {
       animation: none !important;
+    }
+    .shot::before {
+      display: none;
     }
     :global(.js) .tile .flow-step:not(.trigger),
     :global(.js) .process:not(.is-visible) li {

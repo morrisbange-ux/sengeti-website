@@ -5,7 +5,7 @@ import logoDark from '../assets/brand/sengeti-logo-dark.png';
 import Icon from './Icon.astro';
 import QuickJump from './QuickJump.astro';
 import { langs, localizePath, t, type Lang } from '../i18n';
-import { site } from '../config/site';
+import { site, whatsappLink } from '../config/site';
 import { getNews } from '../lib/content';
 
 interface Props {
@@ -164,16 +164,31 @@ const jumpItems = mobileLinks.flatMap((l) =>
         <span class="burger" aria-hidden="true"><span></span></span>
       </summary>
       <nav aria-label="Main">
-        <ul>
+        <ul class="m-quick">
           {
-            mobileLinks.map((l) => (
-              <li>
-                <a href={localizePath(lang, l.href)} aria-current={isCurrent(l.href) ? 'page' : undefined}>
-                  {l.label}
-                </a>
-                {l.children && (
-                  <ul class="sub-mobile">
-                    {l.children
+            mobileLinks
+              .filter((l) => !l.children)
+              .map((l) => (
+                <li>
+                  <a href={localizePath(lang, l.href)} aria-current={isCurrent(l.href) ? 'page' : undefined}>
+                    {l.label}
+                  </a>
+                </li>
+              ))
+          }
+        </ul>
+        <div class="m-groups">
+          {
+            mobileLinks
+              .filter((l) => l.children)
+              .map((l, i) => (
+                <section class="m-group" style={`--i:${i}`}>
+                  <a class="m-head" href={localizePath(lang, l.href)} aria-current={inSection(l) ? 'page' : undefined}>
+                    {l.label}
+                    <Icon name="arrow" size={16} />
+                  </a>
+                  <ul class="m-chips">
+                    {l.children!
                       .filter((c) => c.href !== l.href)
                       .map((c) => (
                         <li>
@@ -183,12 +198,14 @@ const jumpItems = mobileLinks.flatMap((l) =>
                         </li>
                       ))}
                   </ul>
-                )}
-              </li>
-            ))
+                </section>
+              ))
           }
-        </ul>
-        <a class="btn btn-primary" href={localizePath(lang, '/start-project')}>{nav.cta}</a>
+        </div>
+        <div class="m-actions">
+          <a class="btn btn-primary" href={localizePath(lang, '/start-project')}>{nav.cta}</a>
+          <a class="btn btn-ghost" href={whatsappLink()} target="_blank" rel="noopener">{t(lang).extras.jumpWhatsApp}</a>
+        </div>
       </nav>
     </details>
   </div>
@@ -229,18 +246,23 @@ const jumpItems = mobileLinks.flatMap((l) =>
     width: 40px;
     height: 40px;
     flex: none;
-    border-radius: 50%;
+    border-radius: 12px;
     border: 1px solid var(--border);
-    background: transparent;
-    color: var(--muted);
+    background: var(--surface-2);
+    color: var(--text);
     cursor: pointer;
-    transition: color 0.2s, border-color 0.2s, transform 0.4s;
+    transition: color 0.2s, border-color 0.2s;
   }
 
   .theme:hover {
     color: var(--white);
-    border-color: rgb(var(--tint) / 0.3);
+    border-color: var(--border-strong);
+  }
+  .theme:hover svg {
     transform: rotate(20deg);
+  }
+  .theme svg {
+    transition: transform 0.4s var(--ease);
   }
 
   .theme .moon,
@@ -311,9 +333,10 @@ const jumpItems = mobileLinks.flatMap((l) =>
     gap: 6px;
     min-height: 40px;
     padding: 0 12px;
-    border-radius: 999px;
+    border-radius: 12px;
     border: 1px solid var(--border);
-    color: var(--muted);
+    background: var(--surface-2);
+    color: var(--text);
     font-size: 0.88rem;
     font-weight: 600;
   }
@@ -394,34 +417,46 @@ const jumpItems = mobileLinks.flatMap((l) =>
     gap: 14px;
   }
 
-  /* The links sit together in one capsule, like a toolbar. */
+  /* Each link is its own soft pill. The open menu turns solid. */
   .nav-desktop > ul {
     display: flex;
-    gap: 2px;
-    padding: 4px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: rgb(var(--tint) / 0.03);
-    font-size: 0.92rem;
+    gap: 6px;
+    font-size: 0.93rem;
   }
 
   .nav-desktop > ul > li > a {
     display: inline-flex;
     align-items: center;
-    min-height: 36px;
-    padding: 0 11px;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 15px;
     border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 500;
+    transition:
+      background-color 0.2s,
+      color 0.2s,
+      border-color 0.2s;
   }
 
   .nav-desktop > ul > li > a:hover {
-    background: rgb(var(--tint) / 0.06);
+    border-color: var(--border-strong);
+    color: var(--white);
   }
 
   .nav-desktop > ul > li > a[aria-current='page'] {
-    background: var(--surface);
-    box-shadow:
-      0 0 0 1px var(--border),
-      0 2px 6px -2px rgb(0 0 0 / 0.2);
+    color: var(--white);
+    border-color: var(--border-strong);
+    font-weight: 600;
+  }
+
+  .nav-desktop > ul > li.has-sub:hover > a,
+  .nav-desktop > ul > li.has-sub:focus-within > a {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--black);
   }
 
   .nav-desktop a {
@@ -438,9 +473,11 @@ const jumpItems = mobileLinks.flatMap((l) =>
     cursor: pointer;
     display: grid;
     place-items: center;
-    width: 48px;
-    height: 48px;
-    margin-right: -10px;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
   }
 
   .nav-mobile summary::-webkit-details-marker {
@@ -491,8 +528,9 @@ const jumpItems = mobileLinks.flatMap((l) =>
     transform: translateY(-7px) rotate(-45deg);
   }
 
+  /* Phone menu: a sheet with quick links, one card per section and the main actions. */
   .nav-mobile nav {
-    max-height: calc(100dvh - 68px);
+    max-height: calc(100dvh - 72px);
     overflow-y: auto;
     overscroll-behavior: contain;
     position: absolute;
@@ -501,19 +539,119 @@ const jumpItems = mobileLinks.flatMap((l) =>
     top: 100%;
     background: var(--black);
     border-bottom: 1px solid var(--border);
-    padding: 8px var(--gutter) 24px;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.5);
+    padding: 12px var(--gutter) 24px;
   }
 
-  .nav-mobile li a {
-    display: block;
-    padding: 14px 0;
-    font-size: 1.15rem;
-    border-bottom: 1px solid var(--border);
+  .m-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
   }
 
-  .nav-mobile .sub-mobile a {
-    padding: 11px 0 11px 18px;
-    font-size: 1rem;
+  .nav-mobile .m-quick a,
+  .nav-mobile .m-chips a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .nav-mobile .m-quick a[aria-current='page'],
+  .nav-mobile .m-chips a[aria-current='page'] {
+    background: var(--white);
+    border-color: var(--white);
+    color: var(--black);
+  }
+
+  .m-groups {
+    display: grid;
+    gap: 10px;
+  }
+
+  @media (min-width: 600px) {
+    .m-groups {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .m-group {
+    padding: 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .nav-mobile .m-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 4px 12px;
+    font-size: 1.1rem;
+    font-weight: 650;
+    color: var(--white);
+  }
+
+  .nav-mobile .m-head :global(svg) {
+    color: var(--red-text);
+    transition: transform 0.2s;
+  }
+
+  .nav-mobile .m-head:hover :global(svg) {
+    transform: translateX(3px);
+  }
+
+  .m-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .nav-mobile .m-chips a {
+    min-height: 36px;
+    padding: 0 13px;
+    font-size: 0.92rem;
+  }
+
+  .m-actions {
+    display: grid;
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  @media (min-width: 600px) {
+    .m-actions {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .m-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .nav-mobile[open] .m-group {
+    animation: m-in 0.4s var(--ease) both;
+    animation-delay: calc(var(--i) * 45ms + 40ms);
+  }
+
+  @keyframes m-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav-mobile[open] .m-group {
+      animation: none;
+    }
   }
 
   .has-sub {
@@ -536,18 +674,18 @@ const jumpItems = mobileLinks.flatMap((l) =>
 
   .sub {
     position: absolute;
-    left: -4px;
+    left: 0;
     top: 100%;
-    min-width: 220px;
-    padding: 6px;
-    margin-top: 10px;
+    min-width: 260px;
+    padding: 10px;
+    margin-top: 12px;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 16px;
-    box-shadow: var(--shadow-lg);
+    border-radius: 22px;
+    box-shadow: 0 24px 60px -24px rgb(0 0 0 / 0.35);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(4px);
+    transform: translateY(-4px);
     transition: opacity 0.15s, transform 0.15s, visibility 0.15s;
     z-index: 60;
   }
@@ -576,14 +714,17 @@ const jumpItems = mobileLinks.flatMap((l) =>
 
   .nav-desktop .sub a {
     display: block;
-    padding: 10px 12px;
-    border-radius: 10px;
+    padding: 11px 16px;
+    border-radius: 12px;
+    font-size: 0.97rem;
+    color: var(--text);
     white-space: nowrap;
     text-decoration: none;
   }
 
   .nav-desktop .sub a:hover {
-    background: rgb(var(--tint) / 0.06);
+    background: var(--surface-2);
+    color: var(--white);
   }
 
   .nav-desktop .sub a[aria-current='page'] {
@@ -591,18 +732,63 @@ const jumpItems = mobileLinks.flatMap((l) =>
     text-decoration: none;
   }
 
-  .nav-mobile .btn {
-    width: 100%;
-    margin-top: 20px;
+
+  /* Laptops: the full menu in a tighter form. Theme switching stays in the
+     quick-jump palette (Ctrl+K) and follows the device setting by default. */
+  @media (min-width: 1100px) and (max-width: 1439px) {
+    .nav-desktop {
+      gap: 10px;
+    }
+    .nav-desktop > ul {
+      font-size: 0.86rem;
+      gap: 4px;
+    }
+    .nav-desktop > ul > li > a {
+      padding: 0 11px;
+    }
+    .nav-desktop .caret {
+      display: none;
+    }
+    .nav-desktop .btn-sm {
+      padding-inline: 0.95em;
+      font-size: 0.86rem;
+    }
+    .lang summary span {
+      display: none;
+    }
+    .lang summary {
+      padding: 0;
+      width: 40px;
+      justify-content: center;
+    }
+    :global(html.has-qj) .theme {
+      display: none;
+    }
+    .bar {
+      gap: 8px;
+    }
   }
 
-  @media (min-width: 1360px) {
+  @media (min-width: 1100px) {
     .nav-desktop {
       display: flex;
     }
     .nav-mobile {
       display: none;
     }
+  }
+
+  /* French and Portuguese labels are longer, so they need a little more room. */
+  @media (min-width: 1100px) and (max-width: 1119px) {
+    :global(html:not([lang='en'])) .nav-desktop {
+      display: none;
+    }
+    :global(html:not([lang='en'])) .nav-mobile {
+      display: block;
+    }
+  }
+
+  @media (min-width: 1440px) {
     .brand img {
       width: 136px;
     }

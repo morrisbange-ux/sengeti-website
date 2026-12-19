@@ -5,11 +5,11 @@
 const en = {
   title: 'SengetiEdu: one school platform from ECD to university | Sengeti Technologies',
   description:
-    'SengetiEdu brings attendance, teaching, results, fees and families onto every phone. Three editions for universities, senior schools and junior schools, built in Zimbabwe.',
+    'SengetiEdu brings attendance, teaching, results, fees and families onto every phone. Three editions for universities, senior schools and junior schools, on one foundation.',
   eyebrow: 'SengetiEdu platform',
   heading: 'One platform for every school,',
   headingAccent: 'from ECD to university.',
-  lead: 'Attendance, teaching, results, fees and families on every phone. Three editions, one foundation, built in Zimbabwe around how schools here run.',
+  lead: 'Attendance, teaching, results, fees and families on every phone. Three editions, one foundation, built around how schools really run.',
   ctaDemo: 'Book a free demonstration',
   ctaTry: 'Try the attendance demo',
   jump: 'Jump to',
@@ -338,11 +338,11 @@ const en = {
 const fr: typeof en = {
   title: 'SengetiEdu : une plateforme scolaire de la maternelle à l’université | Sengeti Technologies',
   description:
-    'SengetiEdu met les présences, l’enseignement, les résultats, les frais et les familles sur chaque téléphone. Trois éditions pour les universités, les écoles secondaires et primaires, conçues au Zimbabwe.',
+    'SengetiEdu met les présences, l’enseignement, les résultats, les frais et les familles sur chaque téléphone. Trois éditions pour les universités, les écoles secondaires et primaires, sur une même base.',
   eyebrow: 'Plateforme SengetiEdu',
   heading: 'Une plateforme pour chaque école,',
   headingAccent: 'de la maternelle à l’université.',
-  lead: 'Présences, enseignement, résultats, frais et familles sur chaque téléphone. Trois éditions, une même base, conçues au Zimbabwe pour la réalité des écoles d’ici.',
+  lead: 'Présences, enseignement, résultats, frais et familles sur chaque téléphone. Trois éditions, une même base, conçues pour la réalité des écoles.',
   ctaDemo: 'Réserver une démonstration gratuite',
   ctaTry: 'Essayer la démo des présences',
   jump: 'Aller à',
@@ -697,11 +697,11 @@ const fr: typeof en = {
 const pt: typeof en = {
   title: 'SengetiEdu: uma plataforma escolar do pré-escolar à universidade | Sengeti Technologies',
   description:
-    'O SengetiEdu põe presenças, ensino, resultados, propinas e famílias em cada telemóvel. Três edições para universidades, escolas secundárias e primárias, criadas no Zimbabué.',
+    'O SengetiEdu põe presenças, ensino, resultados, propinas e famílias em cada telemóvel. Três edições para universidades, escolas secundárias e primárias, sobre uma só base.',
   eyebrow: 'Plataforma SengetiEdu',
   heading: 'Uma plataforma para cada escola,',
   headingAccent: 'do pré-escolar à universidade.',
-  lead: 'Presenças, ensino, resultados, propinas e famílias em cada telemóvel. Três edições, uma só base, criadas no Zimbabué para a realidade das escolas daqui.',
+  lead: 'Presenças, ensino, resultados, propinas e famílias em cada telemóvel. Três edições, uma só base, criadas para a realidade das escolas.',
   ctaDemo: 'Marcar uma demonstração gratuita',
   ctaTry: 'Experimentar a demonstração de presenças',
   jump: 'Ir para',

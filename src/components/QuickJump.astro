@@ -231,10 +231,10 @@ const pages = items.filter((i) => (seen.has(i.href) ? false : (seen.add(i.href),
     justify-content: center;
     padding: 0 10px;
     flex: none;
-    border-radius: 999px;
+    border-radius: 12px;
     border: 1px solid var(--border);
-    background: transparent;
-    color: var(--muted);
+    background: var(--surface-2);
+    color: var(--text);
     cursor: pointer;
     font: inherit;
     transition: color 0.2s, border-color 0.2s;
@@ -248,11 +248,6 @@ const pages = items.filter((i) => (seen.has(i.href) ? false : (seen.add(i.href),
   }
   .qj-open kbd {
     display: none;
-  }
-  @media (min-width: 1680px) {
-    .qj-open kbd {
-      display: inline;
-    }
   }
 
   kbd {

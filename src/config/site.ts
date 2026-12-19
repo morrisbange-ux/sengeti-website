@@ -9,24 +9,24 @@ export const site = {
   shortName: 'Sengeti',
   url: 'https://sengetitechnologies.com',
   founder: 'Morris N. Bangezhano',
-  city: 'Mutare',
-  country: 'Zimbabwe',
-  countryCode: 'ZW',
+  city: 'Dubai',
+  country: 'UAE',
+  countryCode: 'AE',
   // Countries the business serves, used for Google's structured data.
-  areaServed: ['Zimbabwe', 'Mozambique', 'Zambia', 'Botswana', 'South Africa'],
+  areaServed: ['Worldwide'],
 
   email: 'info@sengetitechnologies.com',
   // Phone number as people should read it, with country code.
-  phone: '+263 77 220 9257',
+  phone: '+263 778 549 252',
   // The same number for WhatsApp, digits only (country code, no + or spaces).
-  whatsapp: '263772209257',
+  whatsapp: '263778549252',
   // PLACEHOLDER: Formspree form endpoint, e.g. https://formspree.io/f/abcdwxyz
   // Create a free form at https://formspree.io and paste its endpoint here.
   formEndpoint: 'https://formspree.io/f/YOUR_FORM_ID',
 
   // Google Maps link for the office. Once the Google Business Profile exists, paste its
   // "Share" link here so visitors land on the profile with reviews and directions.
-  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sengeti+Technologies+Mutare+Zimbabwe',
+  mapUrl: 'https://www.google.com/maps/search/?api=1&query=Sengeti+Technologies+Dubai',
 
   // Online booking page (Calendly, Cal.com, Google Calendar booking...). When set, "Book a call"
   // buttons appear on Contact and Start a project. Leave empty to hide them.

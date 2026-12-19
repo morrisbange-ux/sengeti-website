@@ -8,6 +8,7 @@ import '../styles/motion.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ChatWidget from '../components/ChatWidget.astro';
+import LangSuggest from '../components/LangSuggest.astro';
 import CookieConsent from '../components/CookieConsent.astro';
 import { site, socialProfiles } from '../config/site';
 import { defaultLang, langs, localizePath, t, type Lang } from '../i18n';
@@ -149,6 +150,7 @@ const jsonLd = [organization, ...schema];
       >
     </a>
     <CookieConsent lang={lang} />
+    <LangSuggest lang={lang} path={path} />
     <script>
       // Fades sections in as they scroll into view.
       const items = document.querySelectorAll('[data-reveal]');

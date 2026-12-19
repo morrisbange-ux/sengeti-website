@@ -84,7 +84,7 @@ const schema = services.items.map((s) => ({
           ))
         }
       </ol>
-      <div class="start-small" data-reveal>
+      <div class="start-small arc-red" data-reveal>
         <h3>{services.startSmallHeading}</h3>
         <p class="muted">{services.startSmallText}</p>
       </div>
@@ -214,10 +214,13 @@ const schema = services.items.map((s) => ({
 
   .start-small {
     margin-top: 24px;
-    padding: 24px 28px;
-    border-left: 3px solid var(--red);
-    background: linear-gradient(90deg, var(--red-soft), transparent);
-    border-radius: 0 var(--radius) var(--radius) 0;
+    padding: clamp(28px, 4vw, 44px);
+    border-radius: var(--radius-lg);
+  }
+
+  .start-small h3 {
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    letter-spacing: -0.03em;
   }
 
   .start-small p {

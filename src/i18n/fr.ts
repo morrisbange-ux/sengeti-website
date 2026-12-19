@@ -46,7 +46,7 @@ const fr: Dict = {
     company: 'Entreprise',
     getInTouch: 'Nous contacter',
     followUs: 'Suivez-nous',
-    madeIn: 'Conçu au Zimbabwe.',
+    madeIn: 'Fondée à Dubaï, Émirats arabes unis.',
     rights: 'Tous droits réservés.',
     legal: 'Mentions légales',
     privacy: 'Politique de confidentialité',
@@ -57,11 +57,11 @@ const fr: Dict = {
   home: {
     title: 'Sengeti Technologies | Automatisation des processus et logiciels sur mesure',
     description:
-      "Sengeti Technologies aide les organisations à remplacer le travail manuel et lent par des systèmes numériques fiables : automatisation des processus, intégration de systèmes et logiciels sur mesure, du Zimbabwe à toute la région.",
+      "Sengeti Technologies aide les organisations à remplacer le travail manuel et lent par des systèmes numériques fiables : automatisation des processus, intégration de systèmes et logiciels sur mesure, pour les organisations où qu'elles soient.",
     eyebrow: 'Automatisation · Logiciels · Cloud',
     heading: 'Nous automatisons le travail qui',
     headingAccent: 'ralentit votre organisation.',
-    lead: "Automatisation des processus, intégration de systèmes et logiciels sur mesure pour les organisations du Zimbabwe et d'ailleurs. Fiables, abordables et pensés autour de la façon dont votre équipe travaille déjà.",
+    lead: "Automatisation des processus, intégration de systèmes et logiciels sur mesure pour les organisations du monde entier. Fiables, abordables et pensés autour de la façon dont votre équipe travaille déjà.",
     primaryCta: 'Découvrir nos services',
     secondaryCta: 'Parlons-en',
     stackLabel: 'Nous nous connectons aux outils que vous utilisez déjà',
@@ -85,7 +85,7 @@ const fr: Dict = {
     caseStudiesHeading: 'Nos réalisations',
     whyHeading: 'Pourquoi Sengeti',
     why: [
-      { title: 'Proches et accessibles', text: 'Une équipe zimbabwéenne qui connaît le quotidien des organisations de la région.' },
+      { title: 'Proches et accessibles', text: 'Une équipe concrète qui apprend le quotidien de votre organisation, où que vous soyez.' },
       { title: 'Pratiques et abordables', text: 'Des solutions adaptées à votre budget, avec des résultats visibles rapidement.' },
       { title: 'Pensé pour le mobile', text: 'Conçu pour les téléphones et les connexions instables, avec un fonctionnement hors ligne là où cela compte.' },
       { title: 'Sécurisé dès la conception', text: 'Connexion en deux étapes, sauvegardes, et données privées et cloisonnées.' },
@@ -98,9 +98,9 @@ const fr: Dict = {
   about: {
     title: 'À propos | Sengeti Technologies',
     description:
-      "Sengeti Technologies est une entreprise technologique zimbabwéenne qui aide les organisations à remplacer le travail manuel et lent par des systèmes numériques fiables. Fondée par Morris N. Bangezhano.",
+      "Sengeti Technologies est une entreprise technologique qui aide les organisations à remplacer le travail manuel et lent par des systèmes numériques fiables. Fondée à Dubaï, aux Émirats arabes unis, par Morris N. Bangezhano.",
     heading: 'Nous trouvons les problèmes. Nous les automatisons.',
-    lead: "Sengeti Technologies est une entreprise technologique zimbabwéenne qui aide les organisations à remplacer le travail manuel et lent par des systèmes numériques fiables.",
+    lead: "Sengeti Technologies est une entreprise technologique qui aide les organisations à remplacer le travail manuel et lent par des systèmes numériques fiables.",
     storyHeading: 'Qui sommes-nous',
     story: [
       "Nous commençons là où le travail se fait : les formulaires papier, les tableurs, les copier-coller entre systèmes, les validations qui attendent dans une boîte mail. Puis nous l'automatisons.",
@@ -119,7 +119,7 @@ const fr: Dict = {
     ],
     founderHeading: 'Notre fondateur',
     founderRole: 'Fondateur',
-    founderText: 'Sengeti Technologies a été fondée à Mutare, au Zimbabwe, par Morris N. Bangezhano.',
+    founderText: 'Morris N. Bangezhano a fondé Sengeti Technologies à Dubaï, aux Émirats arabes unis.',
     profileHeading: "Profil de l'entreprise",
     profileText: 'Tout sur qui nous sommes, ce que nous faisons et notre façon de travailler, dans un seul document à lire ou à partager.',
     profileButton: "Télécharger le profil de l'entreprise (PDF, en anglais)",
@@ -247,8 +247,8 @@ const fr: Dict = {
         a: "Oui. Nous utilisons des connexions chiffrées, la connexion en deux étapes, des sauvegardes régulières, et gardons les données de chaque organisation privées et cloisonnées. Consultez notre Politique de confidentialité pour en savoir plus.",
       },
       {
-        q: 'Travaillez-vous avec des organisations hors du Zimbabwe ?',
-        a: 'Oui. Nous travaillons avec des organisations au Zimbabwe et dans les pays voisins, en anglais, en français et en portugais.',
+        q: "Travaillez-vous avec des organisations d'autres pays ?",
+        a: 'Oui. Nous travaillons avec des organisations dans de nombreux pays, à distance et sur place, en anglais, en français et en portugais.',
       },
       {
         q: 'Combien cela coûte-t-il ?',
@@ -261,7 +261,7 @@ const fr: Dict = {
 
   contact: {
     title: 'Contact | Sengeti Technologies',
-    description: 'Contactez Sengeti Technologies à Mutare, au Zimbabwe, par WhatsApp, téléphone, e-mail ou via le formulaire de contact.',
+    description: 'Contactez Sengeti Technologies par WhatsApp, téléphone, e-mail ou via le formulaire de contact.',
     heading: 'Contactez-nous',
     lead: 'Parlez-nous du processus qui vous fait perdre du temps. Le premier échange est gratuit.',
     formHeading: 'Envoyer un message',
@@ -375,8 +375,8 @@ const fr: Dict = {
       },
       {
         id: 'contact',
-        keywords: ['contact', 'mail', 'telephone', 'appeler', 'ou etes', 'adresse', 'bureau', 'mutare'],
-        text: 'Nous sommes basés à Mutare, au Zimbabwe, et travaillons dans toute la région. Joignez-nous par WhatsApp, téléphone ou e-mail.',
+        keywords: ['contact', 'mail', 'telephone', 'appeler', 'ou etes', 'adresse', 'bureau', 'dubai'],
+        text: 'Sengeti Technologies a été fondée à Dubaï, aux Émirats arabes unis, et travaille avec des organisations dans de nombreux pays. Joignez-nous par WhatsApp, téléphone ou e-mail.',
         link: { label: 'Nos coordonnées', href: '/contact' },
       },
       {
@@ -412,7 +412,7 @@ const fr: Dict = {
       {
         id: 'countries',
         keywords: ['pays', 'mozambique', 'zambie', 'botswana', 'afrique du sud', 'malawi', 'congo', 'francais', 'portugais', 'langue', 'region'],
-        text: 'Oui, nous travaillons avec des organisations au Zimbabwe et dans les pays voisins, en anglais, en français et en portugais.',
+        text: 'Oui, nous travaillons avec des organisations dans de nombreux pays, en anglais, en français et en portugais.',
       },
       {
         id: 'demo',
@@ -457,7 +457,7 @@ const fr: Dict = {
     ai: {
       title: 'Solutions d’IA | Sengeti Technologies',
       description:
-        "Une intelligence artificielle concrète pour les organisations du Zimbabwe et de la région : assistants IA et chatbots WhatsApp, traitement de documents, rapports intelligents, prévisions et recherche dans vos documents.",
+        "Une intelligence artificielle concrète pour les organisations : assistants IA et chatbots WhatsApp, traitement de documents, rapports intelligents, prévisions et recherche dans vos documents.",
       eyebrow: 'Intelligence artificielle',
       heading: 'Une IA concrète qui',
       headingAccent: 'fait vraiment le travail.',
@@ -567,7 +567,7 @@ const fr: Dict = {
     automation: {
       title: 'Automatisation des processus | Sengeti Technologies',
       description:
-        "Automatisation des processus et des flux de travail pour les organisations du Zimbabwe et de la région : validations, saisie, rapports, rappels et intégrations qui fonctionnent tout seuls.",
+        "Automatisation des processus et des flux de travail pour les organisations : validations, saisie, rapports, rappels et intégrations qui fonctionnent tout seuls.",
       eyebrow: 'Automatisation des processus',
       heading: 'Laissez le travail répétitif',
       headingAccent: 'se faire tout seul.',
@@ -718,6 +718,9 @@ const fr: Dict = {
     jumpEmail: 'Copier notre adresse e-mail',
     jumpCopied: 'Adresse e-mail copiée',
     jumpWhatsApp: 'Discuter sur WhatsApp',
+    langSuggest: 'Ce site est aussi disponible en français.',
+    langSwitch: 'Voir en français',
+    langStay: 'Non merci',
     backToTop: 'Retour en haut',
   },
 

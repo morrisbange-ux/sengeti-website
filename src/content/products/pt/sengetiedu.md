@@ -1,7 +1,7 @@
 ---
 name: SengetiEdu
 tagline: Uma plataforma escolar, do pré-escolar à universidade.
-summary: Presenças, ensino, resultados, propinas e famílias em cada telemóvel. Três edições, Sengeti Campus para universidades, Sengeti Senior para os Forms 1 a 6 e Sengeti Junior do pré-escolar ao Grade 7, sobre uma só base criada no Zimbabué.
+summary: Presenças, ensino, resultados, propinas e famílias em cada telemóvel. Três edições, Sengeti Campus para universidades, Sengeti Senior para os Forms 1 a 6 e Sengeti Junior do pré-escolar ao Grade 7, sobre uma só base.
 status: available
 order: 1
 featured: true

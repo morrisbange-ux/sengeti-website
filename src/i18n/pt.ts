@@ -46,7 +46,7 @@ const pt: Dict = {
     company: 'Empresa',
     getInTouch: 'Contacte-nos',
     followUs: 'Siga-nos',
-    madeIn: 'Feito no Zimbabué.',
+    madeIn: 'Fundada no Dubai, Emirados Árabes Unidos.',
     rights: 'Todos os direitos reservados.',
     legal: 'Informação legal',
     privacy: 'Política de Privacidade',
@@ -57,11 +57,11 @@ const pt: Dict = {
   home: {
     title: 'Sengeti Technologies | Automação de processos e software à medida',
     description:
-      'A Sengeti Technologies ajuda as organizações a substituir trabalho manual e lento por sistemas digitais fiáveis: automação de processos, integração de sistemas e software à medida, do Zimbabué para toda a região.',
+      'A Sengeti Technologies ajuda as organizações a substituir trabalho manual e lento por sistemas digitais fiáveis: automação de processos, integração de sistemas e software à medida, para organizações onde quer que estejam.',
     eyebrow: 'Automação · Software · Cloud',
     heading: 'Automatizamos o trabalho que',
     headingAccent: 'atrasa a sua organização.',
-    lead: 'Automação de processos, integração de sistemas e software à medida para organizações no Zimbabué e além. Fiável, acessível e pensado à volta da forma como a sua equipa já trabalha.',
+    lead: 'Automação de processos, integração de sistemas e software à medida para organizações em todo o mundo. Fiável, acessível e pensado à volta da forma como a sua equipa já trabalha.',
     primaryCta: 'Ver os nossos serviços',
     secondaryCta: 'Fale connosco',
     stackLabel: 'Ligamo-nos às ferramentas que já utiliza',
@@ -85,7 +85,7 @@ const pt: Dict = {
     caseStudiesHeading: 'O nosso trabalho',
     whyHeading: 'Porquê a Sengeti',
     why: [
-      { title: 'Próximos e acessíveis', text: 'Uma equipa zimbabueana que conhece o dia a dia das organizações da região.' },
+      { title: 'Próximos e acessíveis', text: 'Uma equipa prática que aprende o dia a dia da sua organização, onde quer que esteja.' },
       { title: 'Práticos e acessíveis', text: 'Soluções ajustadas ao seu orçamento, com resultados visíveis rapidamente.' },
       { title: 'Pensado para o telemóvel', text: 'Feito para telemóveis e ligações instáveis, e funciona offline onde é importante.' },
       { title: 'Seguro desde a conceção', text: 'Início de sessão em dois passos, cópias de segurança e dados privados e separados.' },
@@ -98,9 +98,9 @@ const pt: Dict = {
   about: {
     title: 'Sobre nós | Sengeti Technologies',
     description:
-      'A Sengeti Technologies é uma empresa de tecnologia zimbabueana que ajuda as organizações a substituir trabalho manual e lento por sistemas digitais fiáveis. Fundada por Morris N. Bangezhano.',
+      'A Sengeti Technologies é uma empresa de tecnologia que ajuda as organizações a substituir trabalho manual e lento por sistemas digitais fiáveis. Fundada no Dubai, Emirados Árabes Unidos, por Morris N. Bangezhano.',
     heading: 'Encontramos problemas. Automatizamo-los.',
-    lead: 'A Sengeti Technologies é uma empresa de tecnologia zimbabueana que ajuda as organizações a substituir trabalho manual e lento por sistemas digitais fiáveis.',
+    lead: 'A Sengeti Technologies é uma empresa de tecnologia que ajuda as organizações a substituir trabalho manual e lento por sistemas digitais fiáveis.',
     storyHeading: 'Quem somos',
     story: [
       'Começamos onde o trabalho acontece: os formulários em papel, as folhas de cálculo, o copiar e colar entre sistemas, as aprovações à espera na caixa de correio de alguém. Depois automatizamo-lo.',
@@ -119,7 +119,7 @@ const pt: Dict = {
     ],
     founderHeading: 'O nosso fundador',
     founderRole: 'Fundador',
-    founderText: 'A Sengeti Technologies foi fundada em Mutare, no Zimbabué, por Morris N. Bangezhano.',
+    founderText: 'Morris N. Bangezhano fundou a Sengeti Technologies no Dubai, Emirados Árabes Unidos.',
     profileHeading: 'Perfil da empresa',
     profileText: 'Tudo sobre quem somos, o que fazemos e como trabalhamos, num só documento para ler ou partilhar.',
     profileButton: 'Descarregar o perfil da empresa (PDF, em inglês)',
@@ -247,8 +247,8 @@ const pt: Dict = {
         a: 'Sim. Usamos ligações encriptadas, início de sessão em dois passos, cópias de segurança regulares e mantemos os dados de cada organização privados e separados. Consulte a nossa Política de Privacidade para mais detalhes.',
       },
       {
-        q: 'Trabalham com organizações fora do Zimbabué?',
-        a: 'Sim. Trabalhamos com organizações no Zimbabué e nos países vizinhos, em inglês, francês e português.',
+        q: 'Trabalham com organizações de outros países?',
+        a: 'Sim. Trabalhamos com organizações em muitos países, à distância e no local, em inglês, francês e português.',
       },
       {
         q: 'Quanto custa?',
@@ -261,7 +261,7 @@ const pt: Dict = {
 
   contact: {
     title: 'Contacto | Sengeti Technologies',
-    description: 'Contacte a Sengeti Technologies em Mutare, Zimbabué, por WhatsApp, telefone, e-mail ou pelo formulário de contacto.',
+    description: 'Contacte a Sengeti Technologies por WhatsApp, telefone, e-mail ou pelo formulário de contacto.',
     heading: 'Contacte-nos',
     lead: 'Fale-nos do processo que lhe rouba tempo. A primeira conversa é gratuita.',
     formHeading: 'Enviar uma mensagem',
@@ -375,8 +375,8 @@ const pt: Dict = {
       },
       {
         id: 'contact',
-        keywords: ['contacto', 'contato', 'mail', 'telefone', 'ligar', 'onde', 'morada', 'endereco', 'escritorio', 'mutare'],
-        text: 'Estamos em Mutare, no Zimbabué, e trabalhamos em toda a região. Contacte-nos por WhatsApp, telefone ou e-mail.',
+        keywords: ['contacto', 'contato', 'mail', 'telefone', 'ligar', 'onde', 'morada', 'endereco', 'escritorio', 'dubai'],
+        text: 'A Sengeti Technologies foi fundada no Dubai, Emirados Árabes Unidos, e trabalha com organizações em muitos países. Contacte-nos por WhatsApp, telefone ou e-mail.',
         link: { label: 'Os nossos contactos', href: '/contact' },
       },
       {
@@ -412,7 +412,7 @@ const pt: Dict = {
       {
         id: 'countries',
         keywords: ['pais', 'paises', 'mocambique', 'zambia', 'botsuana', 'africa do sul', 'malawi', 'angola', 'frances', 'portugues', 'idioma', 'lingua', 'regiao'],
-        text: 'Sim, trabalhamos com organizações no Zimbabué e nos países vizinhos, em inglês, francês e português.',
+        text: 'Sim, trabalhamos com organizações em muitos países, em inglês, francês e português.',
       },
       {
         id: 'demo',
@@ -457,7 +457,7 @@ const pt: Dict = {
     ai: {
       title: 'Soluções de IA | Sengeti Technologies',
       description:
-        'Inteligência artificial prática para organizações no Zimbabué e na região: assistentes de IA e chatbots no WhatsApp, processamento de documentos, relatórios inteligentes, previsões e pesquisa em documentos.',
+        'Inteligência artificial prática para organizações: assistentes de IA e chatbots no WhatsApp, processamento de documentos, relatórios inteligentes, previsões e pesquisa em documentos.',
       eyebrow: 'Inteligência artificial',
       heading: 'IA prática que',
       headingAccent: 'faz trabalho a sério.',
@@ -567,7 +567,7 @@ const pt: Dict = {
     automation: {
       title: 'Automatização de processos | Sengeti Technologies',
       description:
-        'Automatização de processos e fluxos de trabalho para organizações no Zimbabué e na região: aprovações, introdução de dados, relatórios, lembretes e integrações que funcionam sozinhos.',
+        'Automatização de processos e fluxos de trabalho para organizações: aprovações, introdução de dados, relatórios, lembretes e integrações que funcionam sozinhos.',
       eyebrow: 'Automatização de processos',
       heading: 'Deixe o trabalho de rotina',
       headingAccent: 'fazer-se sozinho.',
@@ -718,6 +718,9 @@ const pt: Dict = {
     jumpEmail: 'Copiar o nosso endereço de e-mail',
     jumpCopied: 'Endereço de e-mail copiado',
     jumpWhatsApp: 'Conversar no WhatsApp',
+    langSuggest: 'Este site também está disponível em português.',
+    langSwitch: 'Ver em português',
+    langStay: 'Não, obrigado',
     backToTop: 'Voltar ao topo',
   },
 
