@@ -708,6 +708,17 @@ const fr: Dict = {
     videoHeading: 'Découvrez notre façon de travailler',
     videoPlay: 'Lire la vidéo',
     themeToggle: 'Passer du mode clair au mode sombre',
+    jumpOpen: 'Rechercher une page',
+    jumpPlaceholder: 'Où voulez-vous aller ?',
+    jumpEmpty: 'Aucune page ne correspond.',
+    jumpHint: 'Utilisez les flèches pour vous déplacer et Entrée pour ouvrir.',
+    jumpClose: 'Fermer',
+    jumpActions: 'Actions rapides',
+    jumpPages: 'Pages',
+    jumpEmail: 'Copier notre adresse e-mail',
+    jumpCopied: 'Adresse e-mail copiée',
+    jumpWhatsApp: 'Discuter sur WhatsApp',
+    backToTop: 'Retour en haut',
   },
 
   legal: {

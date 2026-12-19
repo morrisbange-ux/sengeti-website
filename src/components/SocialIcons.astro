@@ -29,7 +29,7 @@ const links = socialLinks();
         <li>
           <a href={s.href} rel="noopener me" target="_blank" aria-label={s.label} title={s.label}>
             <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d={paths[s.network]} />
+              <path d={paths[s.network]} fill-rule="evenodd" />
             </svg>
           </a>
         </li>

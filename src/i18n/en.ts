@@ -709,6 +709,17 @@ const en = {
     videoHeading: 'See how we work',
     videoPlay: 'Play the video',
     themeToggle: 'Switch between light and dark',
+    jumpOpen: 'Search pages',
+    jumpPlaceholder: 'Where do you want to go?',
+    jumpEmpty: 'No page matches that.',
+    jumpHint: 'Use the arrow keys to move and Enter to open.',
+    jumpClose: 'Close',
+    jumpActions: 'Quick actions',
+    jumpPages: 'Pages',
+    jumpEmail: 'Copy our email address',
+    jumpCopied: 'Email address copied',
+    jumpWhatsApp: 'Chat on WhatsApp',
+    backToTop: 'Back to top',
   },
 
   legal: {

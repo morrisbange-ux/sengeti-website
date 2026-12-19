@@ -1,7 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/sengeti-logo-white.png';
-import logoDark from '../assets/brand/sengeti-logo-dark.png';
 import { localizePath, t, type Lang } from '../i18n';
 import { phoneLink, site, whatsappLink } from '../config/site';
 import { getNews } from '../lib/content';
@@ -19,14 +18,14 @@ const year = new Date().getFullYear();
 const hasNews = (await getNews(lang)).length > 0;
 ---
 
-<footer class="site-footer">
+<footer class="site-footer force-dark">
+  <div class="arcs" aria-hidden="true"><span></span><span></span></div>
   <div class="container signup">
     <NewsletterForm lang={lang} />
   </div>
   <div class="container cols">
     <div class="about">
-      <Image class="logo-on-dark" src={logo} alt={site.name} width={150} densities={[1, 2]} />
-      <Image class="logo-on-light" src={logoDark} alt={site.name} width={150} densities={[1, 2]} />
+      <Image src={logo} alt={site.name} width={150} densities={[1, 2]} />
       <p class="muted">{footer.tagline}</p>
       <SocialIcons />
     </div>
@@ -90,23 +89,38 @@ const hasNews = (await getNews(lang)).length > 0;
 </footer>
 
 <style>
-  .logo-on-light {
-    display: none;
-  }
-
-  :global([data-theme='light']) .logo-on-dark {
-    display: none;
-  }
-
-  :global([data-theme='light']) .logo-on-light {
-    display: block;
-  }
-
+  /* Ink in both themes: a firm, dark close to every page. */
   .site-footer {
-    border-top: 1px solid var(--border);
-    background: var(--footer-bg);
-    padding-top: 56px;
-    font-size: 0.97rem;
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: #0a0a0c;
+    padding-top: clamp(56px, 8vw, 96px);
+    font-size: 0.95rem;
+  }
+
+  /* The logo's arcs, large and faint, in the corner. */
+  .arcs span {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    border: clamp(36px, 6vw, 80px) solid rgb(255 49 49 / 0.06);
+    pointer-events: none;
+  }
+
+  .arcs span:first-child {
+    width: 620px;
+    aspect-ratio: 1;
+    right: -220px;
+    bottom: -360px;
+  }
+
+  .arcs span:last-child {
+    width: 360px;
+    aspect-ratio: 1;
+    right: 120px;
+    bottom: -250px;
+    border-color: rgb(255 255 255 / 0.03);
   }
 
   .signup {
@@ -131,11 +145,13 @@ const hasNews = (await getNews(lang)).length > 0;
   }
 
   h2 {
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: var(--muted);
-    margin-bottom: 14px;
+    margin-bottom: 16px;
   }
 
   ul {
@@ -154,8 +170,12 @@ const hasNews = (await getNews(lang)).length > 0;
     word-break: break-word;
   }
 
+  a {
+    transition: color 0.2s;
+  }
+
   a:hover {
-    color: var(--red-text);
+    color: #fff;
   }
 
   .legal {

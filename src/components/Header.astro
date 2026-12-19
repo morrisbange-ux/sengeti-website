@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import logo from '../assets/brand/sengeti-logo-white.png';
 import logoDark from '../assets/brand/sengeti-logo-dark.png';
 import Icon from './Icon.astro';
+import QuickJump from './QuickJump.astro';
 import { langs, localizePath, t, type Lang } from '../i18n';
 import { site } from '../config/site';
 import { getNews } from '../lib/content';
@@ -78,6 +79,10 @@ const switchPath = path === '/404' ? '/' : path;
 const isCurrent = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`));
 const inSection = (l: NavLink) => isCurrent(l.href) || !!l.children?.some((c) => isCurrent(c.href));
 import { schoolDemo } from '../i18n/pages/schools';
+// Every page in the menu, for the quick-jump palette.
+const jumpItems = mobileLinks.flatMap((l) =>
+  l.children ? l.children.map((c) => ({ href: c.href, label: c.label, group: l.label })) : [{ href: l.href, label: l.label }],
+);
 ---
 
 <header class="site-header">
@@ -121,6 +126,8 @@ import { schoolDemo } from '../i18n/pages/schools';
       </ul>
       <a class="btn btn-primary btn-sm" href={localizePath(lang, '/start-project')}>{nav.cta}</a>
     </nav>
+
+    <QuickJump lang={lang} items={jumpItems} />
 
     <button class="theme" type="button" aria-label={t(lang).extras.themeToggle} title={t(lang).extras.themeToggle} data-theme-toggle>
       <svg class="sun" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -251,9 +258,13 @@ import { schoolDemo } from '../i18n/pages/schools';
     top: 0;
     z-index: 50;
     background: var(--header-bg);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid transparent;
+  }
+
+  .site-header:global(.scrolled) {
+    border-bottom-color: var(--border);
   }
 
   /* The frosted-glass blur is costly while scrolling on phones, so they get a plain bar. */
@@ -265,11 +276,22 @@ import { schoolDemo } from '../i18n/pages/schools';
     }
   }
 
+  /* The bar is wider than the page content so the full menu fits in every language. */
   .bar {
+    max-width: 1440px;
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 68px;
+    min-height: 72px;
+  }
+
+  @media (max-width: 420px) {
+    .bar {
+      gap: 6px;
+    }
+    .bar .brand img {
+      width: 112px;
+    }
   }
 
   .brand {
@@ -314,8 +336,8 @@ import { schoolDemo } from '../i18n/pages/schools';
     padding: 6px;
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
     z-index: 60;
   }
 
@@ -342,7 +364,7 @@ import { schoolDemo } from '../i18n/pages/schools';
   }
 
   .brand img {
-    width: 132px;
+    width: 124px;
     height: auto;
   }
 
@@ -355,8 +377,10 @@ import { schoolDemo } from '../i18n/pages/schools';
   nav a:not(.btn) {
     text-decoration: none;
     color: var(--muted);
-    font-weight: 550;
-    transition: color 0.2s;
+    font-weight: 520;
+    transition:
+      color 0.2s,
+      background-color 0.2s;
   }
 
   nav a:not(.btn):hover,
@@ -364,23 +388,40 @@ import { schoolDemo } from '../i18n/pages/schools';
     color: var(--white);
   }
 
-  nav a[aria-current='page'] {
-    text-decoration: underline;
-    text-decoration-color: var(--red);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 8px;
-  }
-
   .nav-desktop {
     display: none;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
   }
 
-  .nav-desktop ul {
+  /* The links sit together in one capsule, like a toolbar. */
+  .nav-desktop > ul {
     display: flex;
-    gap: 16px;
-    font-size: 0.96rem;
+    gap: 2px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: rgb(var(--tint) / 0.03);
+    font-size: 0.92rem;
+  }
+
+  .nav-desktop > ul > li > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+  }
+
+  .nav-desktop > ul > li > a:hover {
+    background: rgb(var(--tint) / 0.06);
+  }
+
+  .nav-desktop > ul > li > a[aria-current='page'] {
+    background: var(--surface);
+    box-shadow:
+      0 0 0 1px var(--border),
+      0 2px 6px -2px rgb(0 0 0 / 0.2);
   }
 
   .nav-desktop a {
@@ -495,15 +536,15 @@ import { schoolDemo } from '../i18n/pages/schools';
 
   .sub {
     position: absolute;
-    left: -14px;
+    left: -4px;
     top: 100%;
-    min-width: 200px;
+    min-width: 220px;
     padding: 6px;
-    margin-top: 14px;
-    background: var(--surface-2);
+    margin-top: 10px;
+    background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+    border-radius: 16px;
+    box-shadow: var(--shadow-lg);
     opacity: 0;
     visibility: hidden;
     transform: translateY(4px);
@@ -536,7 +577,7 @@ import { schoolDemo } from '../i18n/pages/schools';
   .nav-desktop .sub a {
     display: block;
     padding: 10px 12px;
-    border-radius: 8px;
+    border-radius: 10px;
     white-space: nowrap;
     text-decoration: none;
   }
@@ -555,7 +596,7 @@ import { schoolDemo } from '../i18n/pages/schools';
     margin-top: 20px;
   }
 
-  @media (min-width: 1280px) {
+  @media (min-width: 1360px) {
     .nav-desktop {
       display: flex;
     }
@@ -563,7 +604,7 @@ import { schoolDemo } from '../i18n/pages/schools';
       display: none;
     }
     .brand img {
-      width: 150px;
+      width: 136px;
     }
   }
 </style>
