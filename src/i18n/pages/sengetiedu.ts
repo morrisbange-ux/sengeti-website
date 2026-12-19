@@ -295,7 +295,7 @@ const en = {
   ],
   pricingTitle: 'Simple pricing',
   pricingText:
-    'A yearly licence per learner, invoiced in advance, plus a one-off fee for setup and training. Hosting, backups, updates and support are included.',
+    'A licence per learner per term, invoiced in advance, plus a one-off fee for setup and training. Hosting, backups, updates and support are included.',
   supportTitle: 'Support you can reach',
   supportText: 'A named person at Sengeti for your school, by WhatsApp, phone and email, and a help centre inside the app.',
   faqHeading: 'Questions schools ask',
@@ -322,7 +322,7 @@ const en = {
     },
     {
       q: 'How much does it cost?',
-      a: 'A yearly licence per learner plus a one-off setup and training fee. Hosting, backups, updates and support are included. Ask us for a quote for your school.',
+      a: 'A licence per learner per term plus a one-off setup and training fee. Hosting, backups, updates and support are included. Ask us for a quote for your school.',
     },
   ],
   ctaHeading: 'See SengetiEdu in your school.',
@@ -670,7 +670,7 @@ const fr: typeof en = {
   ],
   pricingTitle: 'Des prix simples',
   pricingText:
-    'Une licence annuelle par élève, facturée d’avance, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus.',
+    'Une licence par élève et par trimestre, facturée d’avance, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus.',
   supportTitle: 'Une assistance joignable',
   supportText:
     'Une personne attitrée chez Sengeti pour votre école, par WhatsApp, téléphone et e-mail, et un centre d’aide dans l’application.',
@@ -698,7 +698,7 @@ const fr: typeof en = {
     },
     {
       q: 'Combien cela coûte-t-il ?',
-      a: 'Une licence annuelle par élève, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus. Demandez-nous un devis pour votre école.',
+      a: 'Une licence par élève et par trimestre, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus. Demandez-nous un devis pour votre école.',
     },
   ],
   ctaHeading: 'Découvrez SengetiEdu dans votre école.',
@@ -1046,7 +1046,7 @@ const pt: typeof en = {
   ],
   pricingTitle: 'Preços simples',
   pricingText:
-    'Uma licença anual por aluno, faturada antecipadamente, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos.',
+    'Uma licença por aluno por período, faturada antecipadamente, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos.',
   supportTitle: 'Apoio a que pode chegar',
   supportText:
     'Uma pessoa da Sengeti dedicada à sua escola, por WhatsApp, telefone e e-mail, e um centro de ajuda dentro da aplicação.',
@@ -1074,7 +1074,7 @@ const pt: typeof en = {
     },
     {
       q: 'Quanto custa?',
-      a: 'Uma licença anual por aluno, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos. Peça-nos um orçamento para a sua escola.',
+      a: 'Uma licença por aluno por período, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos. Peça-nos um orçamento para a sua escola.',
     },
   ],
   ctaHeading: 'Veja o SengetiEdu na sua escola.',
