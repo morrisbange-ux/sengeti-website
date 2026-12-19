@@ -37,7 +37,9 @@ const { Content } = await render(page);
         <ul class="contact">
           <li>{site.name}, {site.country}</li>
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+          <li><a href={`mailto:${site.email2}`}>{site.email2}</a></li>
           <li><a href={phoneLink()}>{site.phone}</a></li>
+          <li><a href={phoneLink(site.phone2)}>{site.phone2}</a></li>
         </ul>
       </div>
     </div>

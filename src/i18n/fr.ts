@@ -46,7 +46,6 @@ const fr: Dict = {
     company: 'Entreprise',
     getInTouch: 'Nous contacter',
     followUs: 'Suivez-nous',
-    madeIn: 'Fondée à Dubaï, Émirats arabes unis.',
     rights: 'Tous droits réservés.',
     legal: 'Mentions légales',
     privacy: 'Politique de confidentialité',
@@ -65,7 +64,7 @@ const fr: Dict = {
     primaryCta: 'Découvrir nos services',
     secondaryCta: 'Parlons-en',
     stackLabel: 'Nous nous connectons aux outils que vous utilisez déjà',
-    stack: ['WhatsApp', 'E-mail et SMS', 'Excel et Google Sheets', 'Logiciels de comptabilité', 'EcoCash et paiements par carte', 'Applications web et Android'],
+    stack: ['WhatsApp', 'E-mail et SMS', 'Excel et Google Sheets', 'Comptabilité', 'EcoCash et cartes', 'Apps web et Android'],
     problemsHeading: 'Là où les organisations perdent du temps chaque jour',
     problemsLead: "La plupart des équipes n'ont pas besoin de plus de personnel. Elles ont besoin de moins de travail manuel. Voici les situations que nous rencontrons sans cesse :",
     problems: [
@@ -376,7 +375,7 @@ const fr: Dict = {
       {
         id: 'contact',
         keywords: ['contact', 'mail', 'telephone', 'appeler', 'ou etes', 'adresse', 'bureau', 'dubai'],
-        text: 'Sengeti Technologies a été fondée à Dubaï, aux Émirats arabes unis, et travaille avec des organisations dans de nombreux pays. Joignez-nous par WhatsApp, téléphone ou e-mail.',
+        text: 'Sengeti Technologies a été fondée à Dubaï, aux Émirats arabes unis, a des bureaux à Mutare et Harare (Zimbabwe), Nairobi (Kenya), Kinshasa (RD Congo) et Dubaï, et travaille avec des organisations dans de nombreux pays. Joignez-nous par WhatsApp, téléphone ou e-mail.',
         link: { label: 'Nos coordonnées', href: '/contact' },
       },
       {

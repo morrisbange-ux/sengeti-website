@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import EduLogo from './EduLogo.astro';
 import { localizePath, t, type Lang } from '../i18n';
 import type { Product } from '../lib/products';
 
@@ -21,6 +22,7 @@ const href = localizePath(lang, `/products/${product.slug}`);
     <span class:list={['status', data.status]}>{data.status === 'available' ? dict.available : dict.comingSoon}</span>
     {data.platforms.length > 0 && <span class="platforms">{data.platforms.join(' · ')}</span>}
   </div>
+  {product.slug === 'sengetiedu' && <EduLogo width={170} class="card-brand" />}
   <Heading class="title"><a href={href}>{data.name}</a></Heading>
   <p class="tagline">{data.tagline}</p>
   <p class="muted">{data.summary}</p>

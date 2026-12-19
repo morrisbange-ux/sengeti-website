@@ -2,10 +2,11 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/brand/sengeti-logo-white.png';
 import { localizePath, t, type Lang } from '../i18n';
-import { phoneLink, site, whatsappLink } from '../config/site';
+import { locationLine, phoneLink, site, whatsappLink } from '../config/site';
 import { getNews } from '../lib/content';
 import SocialIcons from './SocialIcons.astro';
 import NewsletterForm from './NewsletterForm.astro';
+import LogoMark from './LogoMark.astro';
 import { schoolDemo } from '../i18n/pages/schools';
 import { cookies } from '../i18n/pages/cookies';
 
@@ -20,6 +21,7 @@ const hasNews = (await getNews(lang)).length > 0;
 
 <footer class="site-footer force-dark">
   <div class="arcs" aria-hidden="true"><span></span><span></span></div>
+  <LogoMark variant="outline" draw class="foot-mark" />
   <div class="container signup">
     <NewsletterForm lang={lang} />
   </div>
@@ -68,18 +70,19 @@ const hasNews = (await getNews(lang)).length > 0;
         <li><a href={localizePath(lang, '/start-project')}>{nav.cta}</a></li>
       </ul>
     </div>
-    <div>
+    <div class="touch">
       <h2>{footer.getInTouch}</h2>
       <ul>
         <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-        <li><a href={whatsappLink()} rel="noopener" target="_blank">WhatsApp</a></li>
-        <li><a href={phoneLink()}>{site.phone}</a></li>
-        <li class="muted">{site.city}, {site.country}</li>
+        <li><a href={`mailto:${site.email2}`}>{site.email2}</a></li>
+        <li class="tel"><a href={phoneLink()}>{site.phone}</a><a class="wa" href={whatsappLink()} rel="noopener" target="_blank">WhatsApp</a></li>
+        <li class="tel"><a href={phoneLink(site.phone2)}>{site.phone2}</a><a class="wa" href={whatsappLink(undefined, site.whatsapp2)} rel="noopener" target="_blank">WhatsApp</a></li>
+        <li class="muted">{locationLine()}</li>
       </ul>
     </div>
   </div>
   <div class="container legal">
-    <p>© {year} {site.name}. {footer.rights} {footer.madeIn}</p>
+    <p>© {year} {site.name}. {footer.rights}</p>
     <nav aria-label={footer.legal}>
       <a href={localizePath(lang, '/privacy')}>{footer.privacy}</a>
       <a href={localizePath(lang, '/terms')}>{footer.terms}</a>
@@ -97,6 +100,18 @@ const hasNews = (await getNews(lang)).length > 0;
     background: #0a0a0c;
     padding-top: clamp(56px, 8vw, 96px);
     font-size: 0.95rem;
+  }
+
+  /* The mark draws itself, very faint, behind the link columns. */
+  .site-footer :global(.foot-mark) {
+    position: absolute;
+    z-index: -1;
+    right: 4%;
+    bottom: -8%;
+    width: clamp(220px, 30vw, 420px);
+    height: auto;
+    color: rgb(255 49 49 / 0.22);
+    pointer-events: none;
   }
 
   /* The logo's arcs, large and faint, in the corner. */
@@ -174,6 +189,38 @@ const hasNews = (await getNews(lang)).length > 0;
     transition: color 0.2s;
   }
 
+  /* Contact column: keep addresses and numbers whole. */
+  .touch a {
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .touch li {
+    font-size: 0.92rem;
+  }
+
+  .tel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+  }
+
+  .tel a {
+    white-space: nowrap;
+  }
+
+  .tel .wa {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
   a:hover {
     color: #fff;
   }
@@ -235,7 +282,7 @@ const hasNews = (await getNews(lang)).length > 0;
 
   @media (min-width: 1000px) {
     .cols {
-      grid-template-columns: 1.6fr repeat(4, 1fr);
+      grid-template-columns: 1.4fr repeat(3, 1fr) 1.5fr;
     }
     .about {
       grid-column: auto;

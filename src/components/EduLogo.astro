@@ -1,0 +1,52 @@
+---
+/**
+ * The SengetiEdu logo. tone "auto" follows the theme (white text on dark,
+ * dark text on light); "light" is for dark panels, "dark" for light ones.
+ */
+import { Image } from 'astro:assets';
+import white from '../assets/brand/sengetiedu-logo-white.png';
+import dark from '../assets/brand/sengetiedu-logo-dark.png';
+
+interface Props {
+  tone?: 'auto' | 'light' | 'dark';
+  width?: number;
+  class?: string;
+  eager?: boolean;
+}
+const { tone = 'auto', width = 200, class: cls, eager = false } = Astro.props;
+const loading = eager ? 'eager' : 'lazy';
+---
+
+<span class:list={['edu-logo', `tone-${tone}`, cls]} style={`--w:${width}px`}>
+  {tone !== 'dark' && <Image class="on-dark" src={white} alt="SengetiEdu" width={width} densities={[1, 2]} loading={loading} />}
+  {tone !== 'light' && <Image class="on-light" src={dark} alt="SengetiEdu" width={width} densities={[1, 2]} loading={loading} />}
+</span>
+
+<style>
+  /* Zero specificity so a parent class (e.g. span.page-brand) can override. */
+  :global(:where(.edu-logo)) {
+    display: inline-block;
+    line-height: 0;
+  }
+  img {
+    width: var(--w);
+    max-width: 100%;
+    height: auto;
+  }
+  .tone-auto .on-light {
+    display: none;
+  }
+  :global([data-theme='light']) .tone-auto .on-light {
+    display: block;
+  }
+  :global([data-theme='light']) .tone-auto .on-dark {
+    display: none;
+  }
+  /* Inside a dark panel the page may be light, but the panel is dark. */
+  :global(.force-dark) .tone-auto .on-dark {
+    display: block !important;
+  }
+  :global(.force-dark) .tone-auto .on-light {
+    display: none !important;
+  }
+</style>

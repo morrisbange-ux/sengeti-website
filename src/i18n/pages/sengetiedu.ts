@@ -56,6 +56,7 @@ const en = {
             'Online and make-up classes, office hours',
             'Clubs, sports, facilities and certificates',
             'Industrial attachment logbook, surveys, wellbeing',
+            'Hostels, research and graduation',
           ],
         },
       ],
@@ -223,7 +224,7 @@ const en = {
   signIn: { school: 'Your School', welcome: 'Welcome back', user: 'Phone or email', password: 'Password', button: 'Sign in', code: 'School code' },
   safeEyebrow: 'Safe, private and yours',
   safe: [
-    { icon: 'lock', title: 'Secure sign-in', text: 'Two-step sign-in, locked accounts after wrong passwords, and sign-out from every device.' },
+    { icon: 'lock', title: 'Secure sign-in', text: 'Strong passwords, two-step sign-in for administrators, locked accounts after wrong passwords, and sign-out from every device.' },
     {
       icon: 'shield',
       title: 'Your data stays yours',
@@ -234,7 +235,12 @@ const en = {
       title: 'Support only with permission',
       text: 'Our support team can look, read-only, only while the head allows it, and every page they open is listed.',
     },
-    { icon: 'pin', title: 'Made for the region', text: 'Country, time zone and phone formats per school; English, French and Portuguese.' },
+    {
+      icon: 'pin',
+      title: 'Made for the region',
+      text: 'Country, time zone and phone formats per school, and 10 languages: English, French, Portuguese, Swahili, Shona, Ndebele, Arabic, Polish, Sinhala and Tamil. Each person chooses their own.',
+      brief: 'Country, time zone and phone formats per school; 10 languages, and each person chooses their own.',
+    },
   ],
   growHeading: 'Built to grow, and fair to families',
   grow: [
@@ -252,6 +258,21 @@ const en = {
       icon: 'cap',
       title: 'Try it first',
       text: 'Junior and Senior demo schools with sample learners and fees. Every page is marked DEMO, and no real messages are sent.',
+    },
+    {
+      icon: 'phone',
+      title: 'Works on any device',
+      text: 'Computer, tablet or phone, in the browser. Schools can also install it like an app on the phone’s home screen.',
+    },
+    {
+      icon: 'users',
+      title: 'Everyone sees their own part',
+      text: 'Each person sees only what their role allows. The main administrator sees everything and decides who can do what.',
+    },
+    {
+      icon: 'help',
+      title: 'Help on every page',
+      text: 'The round chat button on every page answers “how do I…?” questions and points people to the right page.',
     },
   ],
   startEyebrow: 'Getting started',
@@ -274,7 +295,7 @@ const en = {
   ],
   pricingTitle: 'Simple pricing',
   pricingText:
-    'A licence per learner per term, invoiced in advance, plus a one-off fee for setup and training. Hosting, backups, updates and support are included.',
+    'A yearly licence per learner, invoiced in advance, plus a one-off fee for setup and training. Hosting, backups, updates and support are included.',
   supportTitle: 'Support you can reach',
   supportText: 'A named person at Sengeti for your school, by WhatsApp, phone and email, and a help centre inside the app.',
   faqHeading: 'Questions schools ask',
@@ -301,7 +322,7 @@ const en = {
     },
     {
       q: 'How much does it cost?',
-      a: 'A licence per learner per term plus a one-off setup and training fee. Hosting, backups, updates and support are included. Ask us for a quote for your school.',
+      a: 'A yearly licence per learner plus a one-off setup and training fee. Hosting, backups, updates and support are included. Ask us for a quote for your school.',
     },
   ],
   ctaHeading: 'See SengetiEdu in your school.',
@@ -389,6 +410,7 @@ const fr: typeof en = {
             'Cours en ligne et de rattrapage, permanences',
             'Clubs, sports, installations et certificats',
             'Carnet de stage, enquêtes, bien-être',
+            'Résidences, recherche et remise des diplômes',
           ],
         },
       ],
@@ -572,7 +594,7 @@ const fr: typeof en = {
     {
       icon: 'lock',
       title: 'Connexion sécurisée',
-      text: 'Connexion en deux étapes, comptes bloqués après des mots de passe erronés, et déconnexion de tous les appareils.',
+      text: 'Mots de passe robustes, connexion en deux étapes pour les administrateurs, comptes bloqués après des mots de passe erronés, et déconnexion de tous les appareils.',
     },
     {
       icon: 'shield',
@@ -587,7 +609,8 @@ const fr: typeof en = {
     {
       icon: 'pin',
       title: 'Conçu pour la région',
-      text: 'Pays, fuseau horaire et format de téléphone par école ; anglais, français et portugais.',
+      text: 'Pays, fuseau horaire et format de téléphone par école, et 10 langues : anglais, français, portugais, swahili, shona, ndébélé, arabe, polonais, cingalais et tamoul. Chacun choisit la sienne.',
+      brief: 'Pays, fuseau horaire et format de téléphone par école ; 10 langues, chacun choisit la sienne.',
     },
   ],
   growHeading: 'Conçu pour grandir, et juste pour les familles',
@@ -606,6 +629,21 @@ const fr: typeof en = {
       icon: 'cap',
       title: 'Essayez d’abord',
       text: 'Des écoles de démonstration Junior et Senior avec des élèves et des frais fictifs. Chaque page est marquée DEMO, et aucun vrai message n’est envoyé.',
+    },
+    {
+      icon: 'phone',
+      title: 'Sur tous les appareils',
+      text: 'Ordinateur, tablette ou téléphone, dans le navigateur. Les écoles peuvent aussi l’installer comme une application sur l’écran d’accueil du téléphone.',
+    },
+    {
+      icon: 'users',
+      title: 'Chacun voit sa partie',
+      text: 'Chaque personne ne voit que ce que son rôle permet. L’administrateur principal voit tout et décide qui peut faire quoi.',
+    },
+    {
+      icon: 'help',
+      title: 'De l’aide sur chaque page',
+      text: 'Le bouton de discussion rond, sur chaque page, répond aux questions « comment faire… ? » et mène à la bonne page.',
     },
   ],
   startEyebrow: 'Pour commencer',
@@ -632,7 +670,7 @@ const fr: typeof en = {
   ],
   pricingTitle: 'Des prix simples',
   pricingText:
-    'Une licence par élève et par trimestre, facturée d’avance, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus.',
+    'Une licence annuelle par élève, facturée d’avance, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus.',
   supportTitle: 'Une assistance joignable',
   supportText:
     'Une personne attitrée chez Sengeti pour votre école, par WhatsApp, téléphone et e-mail, et un centre d’aide dans l’application.',
@@ -660,7 +698,7 @@ const fr: typeof en = {
     },
     {
       q: 'Combien cela coûte-t-il ?',
-      a: 'Une licence par élève et par trimestre, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus. Demandez-nous un devis pour votre école.',
+      a: 'Une licence annuelle par élève, plus des frais uniques d’installation et de formation. Hébergement, sauvegardes, mises à jour et assistance sont inclus. Demandez-nous un devis pour votre école.',
     },
   ],
   ctaHeading: 'Découvrez SengetiEdu dans votre école.',
@@ -748,6 +786,7 @@ const pt: typeof en = {
             'Aulas online e de compensação, horário de atendimento',
             'Clubes, desporto, instalações e certificados',
             'Diário de estágio, inquéritos, bem-estar',
+            'Residências, investigação e graduação',
           ],
         },
       ],
@@ -931,7 +970,7 @@ const pt: typeof en = {
     {
       icon: 'lock',
       title: 'Acesso seguro',
-      text: 'Acesso em dois passos, contas bloqueadas após palavras-passe erradas, e saída de todos os dispositivos.',
+      text: 'Palavras-passe fortes, acesso em dois passos para administradores, contas bloqueadas após palavras-passe erradas, e saída de todos os dispositivos.',
     },
     {
       icon: 'shield',
@@ -946,7 +985,8 @@ const pt: typeof en = {
     {
       icon: 'pin',
       title: 'Feito para a região',
-      text: 'País, fuso horário e formato de telefone por escola; inglês, francês e português.',
+      text: 'País, fuso horário e formato de telefone por escola, e 10 línguas: inglês, francês, português, suaíli, xona, ndebele, árabe, polaco, cingalês e tâmil. Cada pessoa escolhe a sua.',
+      brief: 'País, fuso horário e formato de telefone por escola; 10 línguas, cada pessoa escolhe a sua.',
     },
   ],
   growHeading: 'Feito para crescer, e justo para as famílias',
@@ -965,6 +1005,21 @@ const pt: typeof en = {
       icon: 'cap',
       title: 'Experimente primeiro',
       text: 'Escolas de demonstração Junior e Senior com alunos e propinas de exemplo. Todas as páginas estão marcadas como DEMO e nenhuma mensagem real é enviada.',
+    },
+    {
+      icon: 'phone',
+      title: 'Funciona em qualquer aparelho',
+      text: 'Computador, tablet ou telemóvel, no navegador. As escolas também podem instalá-lo como uma aplicação no ecrã principal do telemóvel.',
+    },
+    {
+      icon: 'users',
+      title: 'Cada um vê a sua parte',
+      text: 'Cada pessoa vê apenas o que o seu perfil permite. O administrador principal vê tudo e decide quem pode fazer o quê.',
+    },
+    {
+      icon: 'help',
+      title: 'Ajuda em cada página',
+      text: 'O botão de conversa redondo, em cada página, responde a perguntas «como faço…?» e leva à página certa.',
     },
   ],
   startEyebrow: 'Como começar',
@@ -991,7 +1046,7 @@ const pt: typeof en = {
   ],
   pricingTitle: 'Preços simples',
   pricingText:
-    'Uma licença por aluno por período, faturada antecipadamente, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos.',
+    'Uma licença anual por aluno, faturada antecipadamente, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos.',
   supportTitle: 'Apoio a que pode chegar',
   supportText:
     'Uma pessoa da Sengeti dedicada à sua escola, por WhatsApp, telefone e e-mail, e um centro de ajuda dentro da aplicação.',
@@ -1019,7 +1074,7 @@ const pt: typeof en = {
     },
     {
       q: 'Quanto custa?',
-      a: 'Uma licença por aluno por período, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos. Peça-nos um orçamento para a sua escola.',
+      a: 'Uma licença anual por aluno, mais uma taxa única de configuração e formação. Alojamento, cópias de segurança, atualizações e apoio estão incluídos. Peça-nos um orçamento para a sua escola.',
     },
   ],
   ctaHeading: 'Veja o SengetiEdu na sua escola.',

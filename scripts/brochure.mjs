@@ -158,7 +158,7 @@ async function page(lang) {
       </div>
       <div>
         <h2>${esc(s.safeEyebrow)}</h2>
-        <div class="two">${s.safe.map((c) => `<div><b>${esc(c.title)}</b><span>${esc(c.text)}</span></div>`).join('')}</div>
+        <div class="two">${s.safe.map((c) => `<div><b>${esc(c.title)}</b><span>${esc(c.brief ?? c.text)}</span></div>`).join('')}</div>
       </div>
       <div>
         <h2>${esc(s.startHeading)} <span>${esc(s.startAccent)}</span></h2>
@@ -172,7 +172,7 @@ async function page(lang) {
         <div>
           <h2>${esc(s.ctaHeading)}</h2>
           <p>${esc(s.ctaText)}</p>
-          <div class="contact"><span><em>WhatsApp</em> ${esc(site.phone)}</span><span><em>Email</em> ${esc(site.email)}</span></div>
+          <div class="contact"><span><em>WhatsApp</em> ${esc(site.phone)} · ${esc(site.phone2)}</span><span><em>Email</em> ${esc(site.email)}</span></div>
         </div>
         <div class="qr">${qr}<small>${esc(x.scan)}</small></div>
       </div>

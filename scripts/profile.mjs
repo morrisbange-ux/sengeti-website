@@ -34,7 +34,7 @@ const { home, about, services, footer, nav } = en;
 const edu = sengetiEdu.en;
 const year = new Date().getFullYear();
 const host = site.url.replace('https://', '');
-const contact = [host, site.email, site.phone, `${site.city}, ${site.country}`];
+const contact = [host, site.email, site.phone, site.phone2, site.locations.map((l) => l.city).join(' · ')];
 const n2 = (i) => String(i + 1).padStart(2, '0');
 
 const foot = (page) => `

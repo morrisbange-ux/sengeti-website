@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import RedLight from '../../components/RedLight.astro';
 import Icon from '../../components/Icon.astro';
 import { Image } from 'astro:assets';
-import mark from '../../assets/brand/sengeti-mark.png';
+import LogoMark from '../../components/LogoMark.astro';
 import { langPaths, localizePath, t, type Lang } from '../../i18n';
 import { site } from '../../config/site';
 
@@ -31,7 +31,8 @@ const { about } = dict;
         {about.story.map((p) => <p class="big muted">{p}</p>)}
       </div>
       <div class="mark">
-        <Image src={mark} alt="" width={180} densities={[1, 2]} />
+        <span class="mark-ring" aria-hidden="true"></span>
+        <LogoMark draw float class="mark-svg" />
       </div>
     </div>
   </section>
@@ -127,13 +128,49 @@ const { about } = dict;
   }
 
   .mark {
-    display: flex;
-    justify-content: center;
+    position: relative;
+    display: grid;
+    place-items: center;
+    padding: 30px;
   }
 
-  .mark img {
+  .mark :global(.mark-svg) {
     width: 140px;
-    filter: drop-shadow(0 0 40px rgb(255 49 48 / 0.45));
+    height: auto;
+  }
+
+  /* A ring of the logo's arc turns slowly behind the mark. */
+  .mark-ring {
+    position: absolute;
+    width: 260px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px dashed rgb(255 49 49 / 0.45);
+    animation: ring-turn 40s linear infinite;
+  }
+  .mark-ring::after {
+    content: '';
+    position: absolute;
+    top: -5px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 5px rgb(255 49 49 / 0.18);
+  }
+  @keyframes ring-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  :global(.lite) .mark-ring {
+    animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark-ring {
+      animation: none;
+    }
   }
 
   .mv p {
@@ -184,8 +221,8 @@ const { about } = dict;
     .story {
       grid-template-columns: 2fr 1fr;
     }
-    .mark img {
-      width: 180px;
+    .mark :global(.mark-svg) {
+      width: 170px;
     }
     .founder {
       grid-template-columns: auto 1fr;

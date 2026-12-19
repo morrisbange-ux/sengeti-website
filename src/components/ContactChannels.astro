@@ -39,21 +39,28 @@ const { contact, extras } = t(lang);
       >
       {contact.whatsappButton}
     </a>
+    <p class="second">
+      <a class="big" href={phoneLink(site.phone2)}>{site.phone2}</a>
+      <a class="wa2" href={whatsappLink(contact.whatsappMessage, site.whatsapp2)} target="_blank" rel="noopener">WhatsApp</a>
+    </p>
   </div>
   <div class="card">
     <h2>{contact.emailHeading}</h2>
     {notes.email && <p class="muted note">{notes.email}</p>}
     <p><a class="big" href={`mailto:${site.email}`}><Icon name="mail" size={20} /> {site.email}</a></p>
+    <p><a class="big" href={`mailto:${site.email2}`}><Icon name="mail" size={20} /> {site.email2}</a></p>
   </div>
   {
     showLocation && (
       <div class="card">
         <h2>{contact.locationHeading}</h2>
-        <p class="muted">
-          <a class="map" href={site.mapUrl} target="_blank" rel="noopener">
-            {site.city}, {site.country}
-          </a>
-        </p>
+        {site.locations.map((l) => (
+          <p class="muted">
+            <a class="map" href={l.mapUrl} target="_blank" rel="noopener">
+              {l.city}, {l.country}
+            </a>
+          </p>
+        ))}
       </div>
     )
   }
@@ -75,6 +82,33 @@ const { contact, extras } = t(lang);
 
   h2 {
     font-size: 1.2rem;
+  }
+
+  .second {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+
+  .wa2 {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--white);
+    text-decoration: none;
+  }
+
+  .wa2:hover {
+    border-color: var(--red);
   }
 
   .note {

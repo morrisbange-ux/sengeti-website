@@ -47,7 +47,6 @@ const en = {
     company: 'Company',
     getInTouch: 'Get in touch',
     followUs: 'Follow us',
-    madeIn: 'Founded in Dubai, UAE.',
     rights: 'All rights reserved.',
     legal: 'Legal',
     privacy: 'Privacy Policy',
@@ -66,7 +65,7 @@ const en = {
     primaryCta: 'See our services',
     secondaryCta: 'Talk to us',
     stackLabel: 'We connect with the tools you already use',
-    stack: ['WhatsApp', 'Email and SMS', 'Excel and Google Sheets', 'Accounting software', 'EcoCash and card payments', 'Web and Android apps'],
+    stack: ['WhatsApp', 'Email and SMS', 'Excel and Google Sheets', 'Accounting software', 'EcoCash and cards', 'Web and Android apps'],
     problemsHeading: 'Where organisations lose time every day',
     problemsLead: "Most teams don't need more staff. They need less manual work. These are the patterns we see again and again:",
     problems: [
@@ -377,7 +376,7 @@ const en = {
       {
         id: 'contact',
         keywords: ['contact', 'email', 'phone', 'call', 'where', 'location', 'office', 'dubai', 'address'],
-        text: 'Sengeti Technologies was founded in Dubai, UAE, and works with organisations in many countries. You can reach us by WhatsApp, phone or email.',
+        text: 'Sengeti Technologies was founded in Dubai, UAE, has offices in Mutare and Harare (Zimbabwe), Nairobi (Kenya), Kinshasa (DR Congo) and Dubai, and works with organisations in many countries. You can reach us by WhatsApp, phone or email.',
         link: { label: 'Contact details', href: '/contact' },
       },
       {

@@ -46,7 +46,6 @@ const pt: Dict = {
     company: 'Empresa',
     getInTouch: 'Contacte-nos',
     followUs: 'Siga-nos',
-    madeIn: 'Fundada no Dubai, Emirados Árabes Unidos.',
     rights: 'Todos os direitos reservados.',
     legal: 'Informação legal',
     privacy: 'Política de Privacidade',
@@ -65,7 +64,7 @@ const pt: Dict = {
     primaryCta: 'Ver os nossos serviços',
     secondaryCta: 'Fale connosco',
     stackLabel: 'Ligamo-nos às ferramentas que já utiliza',
-    stack: ['WhatsApp', 'E-mail e SMS', 'Excel e Google Sheets', 'Software de contabilidade', 'EcoCash e pagamentos com cartão', 'Aplicações web e Android'],
+    stack: ['WhatsApp', 'E-mail e SMS', 'Excel e Google Sheets', 'Contabilidade', 'EcoCash e cartões', 'Apps web e Android'],
     problemsHeading: 'Onde as organizações perdem tempo todos os dias',
     problemsLead: 'A maioria das equipas não precisa de mais pessoas. Precisa de menos trabalho manual. Estes são os padrões que vemos repetidamente:',
     problems: [
@@ -376,7 +375,7 @@ const pt: Dict = {
       {
         id: 'contact',
         keywords: ['contacto', 'contato', 'mail', 'telefone', 'ligar', 'onde', 'morada', 'endereco', 'escritorio', 'dubai'],
-        text: 'A Sengeti Technologies foi fundada no Dubai, Emirados Árabes Unidos, e trabalha com organizações em muitos países. Contacte-nos por WhatsApp, telefone ou e-mail.',
+        text: 'A Sengeti Technologies foi fundada no Dubai, Emirados Árabes Unidos, tem escritórios em Mutare e Harare (Zimbabué), Nairobi (Quénia), Kinshasa (RD Congo) e Dubai, e trabalha com organizações em muitos países. Contacte-nos por WhatsApp, telefone ou e-mail.',
         link: { label: 'Os nossos contactos', href: '/contact' },
       },
       {

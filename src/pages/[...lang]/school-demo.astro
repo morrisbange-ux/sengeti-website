@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import RedLight from '../../components/RedLight.astro';
 import ContactForm from '../../components/ContactForm.astro';
+import EduLogo from '../../components/EduLogo.astro';
 import ContactChannels from '../../components/ContactChannels.astro';
 import { langPaths, localizePath, type Lang } from '../../i18n';
 import { brochure, schoolDemo, schoolQuiz } from '../../i18n/pages/schools';
@@ -19,6 +20,7 @@ const q = schoolQuiz[lang];
     <RedLight variant="subtle" />
     <div class="dot-grid" aria-hidden="true"></div>
     <div class="container inner">
+      <EduLogo width={210} eager class="page-brand" />
       <span class="eyebrow">{d.eyebrow}</span>
       <h1>{d.heading} <span class="gradient-text">{d.headingAccent}</span></h1>
       <p class="lead">{d.lead}</p>
