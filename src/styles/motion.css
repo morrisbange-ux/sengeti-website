@@ -1,0 +1,95 @@
+/*
+ * Small motion layer on top of the design system. Everything here is decorative,
+ * pointer-events: none, and stops for people who ask for reduced motion.
+ */
+
+/* Header: a hairline and soft shadow appear once the page scrolls. */
+.site-header {
+  transition:
+    box-shadow 0.4s,
+    background-color 0.4s,
+    border-color 0.4s;
+}
+
+.site-header.scrolled {
+  box-shadow: 0 10px 30px -22px rgb(0 0 0 / 0.5);
+}
+
+/* Section seams: a fading hairline with a red spark that travels along it. */
+.seam {
+  position: relative;
+  height: 1px;
+  max-width: var(--max);
+  margin-inline: auto;
+  background: linear-gradient(90deg, transparent, var(--border-strong) 20%, var(--border-strong) 80%, transparent);
+  overflow: hidden;
+}
+
+.seam::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 160px;
+  height: 1px;
+  margin-left: -80px;
+  background: linear-gradient(90deg, transparent, var(--red), transparent);
+  animation: seam-run 7s ease-in-out infinite;
+}
+
+@keyframes seam-run {
+  0%,
+  100% {
+    transform: translateX(-40vw);
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateX(40vw);
+  }
+}
+
+/* Line icons draw themselves the first time their section appears. The resting state is
+   fully drawn, so an icon can never be left blank. */
+.js [data-reveal]:not(.is-visible) .icon svg path.ip,
+.js [data-reveal]:not(.is-visible) .draw svg path.ip {
+  stroke-dasharray: 1 1;
+  stroke-dashoffset: 1;
+}
+
+.js [data-reveal].is-visible .icon svg path.ip,
+.js [data-reveal].is-visible .draw svg path.ip {
+  stroke-dasharray: 1 1;
+  animation: draw-icon 1.2s 0.2s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes draw-icon {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Lite mode: modest devices, data saver, or a page that measures itself as slow.
+   Looping decoration holds still; content and hover effects stay. */
+.lite .seam::after,
+.lite .redlight *,
+.lite [data-loop] {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seam::after {
+    animation: none !important;
+  }
+  .js [data-reveal] .icon svg path.ip,
+  .js [data-reveal] .draw svg path.ip {
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}

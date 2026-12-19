@@ -1,0 +1,122 @@
+---
+/**
+ * The backdrop behind page heroes, drawn from the logo: two large arcs breaking out of the
+ * top-right corner, a soft red glow, and the red dot of the "i" travelling slowly along the
+ * outer arc. Pure CSS; only transforms move, so it costs almost nothing.
+ */
+interface Props {
+  variant?: 'hero' | 'subtle';
+}
+const { variant = 'hero' } = Astro.props;
+---
+
+<div class:list={['redlight', variant]} aria-hidden="true">
+  <div class="glow"></div>
+  <div class="arc arc-1"><span class="dot"></span></div>
+  <div class="arc arc-2"></div>
+  <div class="arc arc-3"></div>
+</div>
+
+<style>
+  .redlight {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .glow {
+    position: absolute;
+    right: -10%;
+    top: -30%;
+    width: 70%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 49 49 / 0.16), rgb(255 49 49 / 0.05) 55%, transparent);
+  }
+
+  .arc {
+    position: absolute;
+    border-radius: 50%;
+    aspect-ratio: 1;
+  }
+
+  /* Outer arc: a fine red line with the dot riding on it. */
+  .arc-1 {
+    width: min(76vw, 920px);
+    right: max(-30vw, -360px);
+    top: max(-46vw, -560px);
+    border: 1px solid rgb(255 49 49 / 0.35);
+    animation: orbit 60s linear infinite;
+  }
+
+  .dot {
+    position: absolute;
+    left: 50%;
+    bottom: -7px;
+    width: 14px;
+    height: 14px;
+    margin-left: -7px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 6px rgb(255 49 49 / 0.12);
+  }
+
+  /* Middle arc: a thick, faint band, like the stroke of the logo's "g". */
+  .arc-2 {
+    width: min(54vw, 660px);
+    right: max(-18vw, -220px);
+    top: max(-32vw, -400px);
+    border: clamp(28px, 4vw, 56px) solid rgb(var(--tint) / 0.035);
+  }
+
+  .arc-3 {
+    width: min(32vw, 380px);
+    right: max(-6vw, -60px);
+    top: max(-18vw, -220px);
+    border: 1px dashed rgb(var(--tint) / 0.12);
+    animation: orbit 90s linear infinite reverse;
+  }
+
+  /* Fades into the page at the bottom. */
+  .redlight::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 30%;
+    background: linear-gradient(transparent, var(--black));
+  }
+
+  @keyframes orbit {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .subtle {
+    opacity: 0.6;
+  }
+
+  @media (max-width: 700px) {
+    .arc-1 {
+      width: 130vw;
+      right: -70vw;
+      top: -80vw;
+    }
+    .arc-2 {
+      width: 90vw;
+      right: -44vw;
+      top: -56vw;
+    }
+    .arc-3 {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arc {
+      animation: none;
+    }
+  }
+</style>

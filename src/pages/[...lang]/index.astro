@@ -1,0 +1,1904 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
+import EduPhone from '../../components/EduPhone.astro';
+import HeroWorkflow from '../../components/HeroWorkflow.astro';
+import SolutionVisual from '../../components/SolutionVisual.astro';
+import SocialProof from '../../components/SocialProof.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import StatsBand from '../../components/StatsBand.astro';
+import IntroVideo from '../../components/IntroVideo.astro';
+import { sengetiEdu } from '../../i18n/pages/sengetiedu';
+import { editionNames } from '../../i18n/pages/clients';
+import { getNews } from '../../lib/content';
+import { serviceIcon, servicePage } from '../../lib/services';
+import { langPaths, localizePath, t, type Lang } from '../../i18n';
+import { getProducts } from '../../lib/products';
+import { homeExtras } from '../../i18n/pages/home';
+import { schoolDemo } from '../../i18n/pages/schools';
+
+export const getStaticPaths = langPaths;
+
+const { lang } = Astro.props as { lang: Lang };
+const dict = t(lang);
+const { home, services, solutions } = dict;
+const x = homeExtras[lang];
+const flow = solutions.automation.visual;
+// Bento order: the two wide cards (process automation, systems integration) sit at opposite corners.
+const bento = ['process-automation', 'workflow', 'reporting', 'custom-software', 'advice', 'integration']
+  .map((id) => services.items.find((s) => s.id === id))
+  .filter((s): s is (typeof services.items)[number] => !!s);
+const solutionTabs = [
+  { key: 'automation', href: '/automation', icon: 'bolt', page: solutions.automation },
+  { key: 'software', href: '/software', icon: 'code', page: solutions.software },
+  { key: 'ai', href: '/ai', icon: 'sparkle', page: solutions.ai },
+  { key: 'erp', href: '/erp', icon: 'chart', page: solutions.erp },
+] as const;
+const products = await getProducts(lang);
+const edu = products.find((p) => p.slug === 'sengetiedu');
+const whyIcons = ['globe', 'wallet', 'phone', 'lock'] as const;
+const caseStudies = (await getNews(lang)).filter((p) => p.data.type === 'case-study').slice(0, 3);
+const bars = [38, 56, 44, 72, 60, 88, 76];
+---
+
+<BaseLayout lang={lang} title={home.title} description={home.description} path="/">
+  <!-- ============ Hero ============ -->
+  <section class="hero">
+    <div class="hero-bg" aria-hidden="true">
+      <div class="line-grid"></div>
+      <span class="h-arc h-arc-1"></span>
+      <span class="h-arc h-arc-2"></span>
+      <span class="h-glow"></span>
+    </div>
+    <div class="container hero-inner">
+      <a class="badge" href={localizePath(lang, '/school-demo')}>
+        <span class="badge-tag">{x.badgeTag}</span>
+        <span class="badge-text">{x.badge}</span>
+        <Icon name="arrow" size={15} />
+      </a>
+      <h1 class="rise">
+        {home.heading.split(' ').map((w, i) => <span class="w" style={`--w:${i}`}>{w} </span>)}
+        <span class="serif-accent w" style={`--w:${home.heading.split(' ').length}`}>{home.headingAccent}</span>
+      </h1>
+      <p class="lead">{home.lead}</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href={localizePath(lang, '/services')}>{home.primaryCta} <Icon name="arrow" size={18} /></a>
+        <a class="btn btn-ghost" href={localizePath(lang, '/contact')}>{home.secondaryCta}</a>
+      </div>
+      <ul class="trust">
+        {
+          x.trust.map((item) => (
+            <li>
+              <Icon name="check" size={15} />
+              {item}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="container shot-wrap">
+      <div class="shot">
+        <HeroWorkflow lang={lang} />
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Logos and tools ============ -->
+  <SocialProof lang={lang} part="logos" />
+
+  <section class="stack">
+    <div class="container stack-inner">
+      <p class="stack-label">{home.stackLabel}</p>
+      <div class="marquee">
+        <ul class="chips">
+          {home.stack.map((item) => <li>{item}</li>)}
+        </ul>
+        {
+          [1, 2, 3].map(() => (
+            <ul class="chips" aria-hidden="true">
+              {home.stack.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <StatsBand lang={lang} />
+
+  <!-- ============ The problem ============ -->
+  <section class="section">
+    <div class="container problems">
+      <div class="problems-head" data-reveal>
+        <span class="eyebrow">{x.kickers.problems}</span>
+        <h2>{home.problemsHeading}</h2>
+        <p class="lead">{home.problemsLead}</p>
+        <blockquote class="principle">
+          <p>“{home.principle}”</p>
+          <cite>{home.principleBy}</cite>
+        </blockquote>
+      </div>
+      <ol class="problem-list">
+        {
+          home.problems.map((p, i) => (
+            <li data-reveal style={`--d:${i}`}>
+              <span class="p-num">{String(i + 1).padStart(2, '0')}</span>
+              <div>
+                <h3>{p.title}</h3>
+                <p class="muted">{p.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ Services bento ============ -->
+  <section class="section services">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">{x.kickers.services}</span>
+        <h2>{home.servicesHeading}</h2>
+        <p class="lead">{home.servicesLead}</p>
+      </div>
+      <div class="bento">
+        {
+          bento.map((s, i) => (
+            <a
+              class:list={['tile card-hover', `t-${s.id}`, { wide: s.id === 'process-automation' || s.id === 'integration' }]}
+              data-reveal
+              style={`--d:${i % 3}`}
+              href={servicePage(s.id) ? localizePath(lang, servicePage(s.id)) : `${localizePath(lang, '/services')}#${s.id}`}>
+              <div class="tile-art" aria-hidden="true">
+                {s.id === 'process-automation' && (
+                  <div class="art-flow">
+                    <span class="mini-label">{x.flowLabel}</span>
+                    <span class="flow-step trigger">
+                      <Icon name="bell" size={15} />
+                      {flow.trigger}
+                    </span>
+                    {flow.steps.map((step, j) => (
+                      <span class="flow-step" style={`--j:${j}`}>
+                        <Icon name="check" size={15} />
+                        {step}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {s.id === 'integration' && (
+                  <div class="art-hub">
+                    <span class="hub-core">
+                      <Icon name="flow" size={22} />
+                    </span>
+                    <ul>
+                      {home.stack.map((tool, j) => (
+                        <li style={`--j:${j}`}><span>{tool}</span></li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {s.id === 'workflow' && (
+                  <div class="art-approve">
+                    {[0, 1, 2].map((j) => (
+                      <span class="row" style={`--j:${j}`}>
+                        <i class="av" />
+                        <i class="ln" />
+                        <i class="ok" />
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {s.id === 'reporting' && (
+                  <div class="art-bars">
+                    {bars.map((h, j) => (
+                      <i style={`--h:${h}%;--j:${j}`} />
+                    ))}
+                  </div>
+                )}
+                {s.id === 'custom-software' && (
+                  <div class="art-code">
+                    <i style="--w:46%" />
+                    <i style="--w:70%;--in:1" />
+                    <i style="--w:58%;--in:1" />
+                    <i style="--w:30%" />
+                    <i style="--w:64%;--in:1" class="hot" />
+                  </div>
+                )}
+                {s.id === 'advice' && (
+                  <div class="art-target">
+                    <span />
+                    <span />
+                    <span />
+                    <b />
+                  </div>
+                )}
+              </div>
+              <div class="tile-text">
+                <span class="icon">
+                  <Icon name={serviceIcon(s.id)} size={20} />
+                </span>
+                <h3>{s.title}</h3>
+                <p class="muted">{s.text}</p>
+              </div>
+              <span class="go" aria-hidden="true">
+                <Icon name="arrow" size={16} />
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Solutions switcher ============ -->
+  <section class="section sol">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <span class="eyebrow">{x.kickers.solutions}</span>
+        <h2>{solutions.teaserHeading}</h2>
+        <p class="lead">{solutions.teaserLead}</p>
+      </div>
+      <div class="switcher" data-switcher data-reveal>
+        <div class="sol-tabs" role="tablist" aria-label={x.kickers.solutions}>
+          {
+            solutionTabs.map((s, i) => (
+              <button
+                type="button"
+                role="tab"
+                class="sol-tab"
+                id={`sol-tab-${s.key}`}
+                aria-controls={`sol-panel-${s.key}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}>
+                <span class="sol-ico">
+                  <Icon name={s.icon} size={18} />
+                </span>
+                <span class="sol-name">{s.page.eyebrow}</span>
+                <span class="sol-bar" aria-hidden="true" />
+              </button>
+            ))
+          }
+        </div>
+        <div class="sol-panels">
+          {
+            solutionTabs.map((s, i) => (
+              <div class="sol-panel" role="tabpanel" id={`sol-panel-${s.key}`} aria-labelledby={`sol-tab-${s.key}`} hidden={i !== 0}>
+                <div class="sol-copy">
+                  <h3>
+                    {s.page.heading} <span class="serif-accent">{s.page.headingAccent}</span>
+                  </h3>
+                  <p class="muted">{s.page.teaser}</p>
+                  <a class="btn btn-ghost" href={localizePath(lang, s.href)}>
+                    {solutions.learnMore} <Icon name="arrow" size={16} />
+                  </a>
+                </div>
+                <div class="sol-art">
+                  <SolutionVisual lang={lang} kind={s.key} />
+                </div>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ How it works ============ -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <span class="eyebrow">{x.kickers.process}</span>
+        <h2>{services.processHeading}</h2>
+      </div>
+      <ol class="process" data-reveal>
+        {
+          services.process.map((step, i) => (
+            <li style={`--d:${i}`}>
+              <span class="step-dot" aria-hidden="true" />
+              <span class="step-num">{String(i + 1).padStart(2, '0')}</span>
+              <h3>{step.title}</h3>
+              <p class="muted">{step.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <IntroVideo lang={lang} />
+
+  <!-- ============ SengetiEdu spotlight ============ -->
+  {
+    edu && (
+      <section class="section edu-sec">
+        <div class="container">
+          <div class="edu-panel force-dark" data-reveal>
+            <div class="edu-arcs" aria-hidden="true">
+              <span />
+              <span />
+            </div>
+            <div class="edu-copy">
+              <span class="eyebrow">{x.kickers.product}</span>
+              <h2>{home.productHeading}</h2>
+              <p class="edu-tag">{edu.data.tagline}</p>
+              <p class="muted">{edu.data.summary}</p>
+              <ul class="editions">
+                {(['campus', 'senior', 'junior'] as const).map((e) => (
+                  <li class={e}>
+                    <a href={localizePath(lang, '/products/sengetiedu') + `#${e}`}>
+                      <span class="ed-range">{sengetiEdu[lang].editions[e].range}</span>
+                      <strong>{editionNames[e]}</strong>
+                      <Icon name="arrow" size={16} />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              <div class="btn-row">
+                <a class="btn btn-primary" href={localizePath(lang, '/school-demo')}>
+                  {schoolDemo[lang].nav} <Icon name="arrow" size={18} />
+                </a>
+                <a class="btn btn-ghost" href={localizePath(lang, '/products/sengetiedu')}>
+                  {dict.products.viewDetails}
+                </a>
+              </div>
+            </div>
+            <div class="edu-visual">
+              <EduPhone lang={lang} showcase />
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <!-- ============ Why Sengeti ============ -->
+  <section class="section why-sec">
+    <div class="container">
+      <div class="arc-red why-panel" data-reveal>
+      <div class="section-head">
+        <span class="eyebrow">{x.kickers.why}</span>
+        <h2>{home.whyHeading}</h2>
+      </div>
+      <div class="why">
+        {
+          home.why.map((w, i) => (
+            <div class="why-item" data-reveal style={`--d:${i}`}>
+              <span class="icon">
+                <Icon name={whyIcons[i % whyIcons.length]} size={20} />
+              </span>
+              <h3>{w.title}</h3>
+              <p class="muted">{w.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Our work ============ -->
+  {
+    caseStudies.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="section-head" data-reveal>
+            <span class="eyebrow">{x.kickers.work}</span>
+            <h2>{home.caseStudiesHeading}</h2>
+          </div>
+          <div class="grid grid-2">
+            {caseStudies.map((post, i) => (
+              <NewsCard post={post} lang={lang} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  <SocialProof lang={lang} part="quotes" />
+
+  <!-- ============ Closing call to action ============ -->
+  <section class="section cta-sec">
+    <div class="container">
+      <div class="cta-band" data-reveal>
+        <span class="cta-dot" aria-hidden="true"></span>
+        <h2>{home.ctaHeading}</h2>
+        <p>{home.ctaText}</p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href={localizePath(lang, '/start-project')}>{home.ctaButton} <Icon name="arrow" size={18} /></a>
+          <a class="btn btn-ghost" href={localizePath(lang, '/school-demo')}>{schoolDemo[lang].nav}</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // Solutions switcher: tabs with arrow-key support. Moves on by itself every few seconds
+  // until someone picks a tab; stops for reduced motion.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-switcher]')) {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')!)!);
+    let current = 0;
+    const show = (i: number, focus = false) => {
+      current = i;
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(j === i));
+        t.tabIndex = j === i ? 0 : -1;
+      });
+      panels.forEach((p, j) => (p.hidden = j !== i));
+      if (focus) tabs[i].focus();
+      root.style.setProperty('--run', 'none');
+      void root.offsetWidth;
+      root.style.removeProperty('--run');
+    };
+    let timer = 0;
+    const stop = () => {
+      clearInterval(timer);
+      root.classList.add('paused');
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        stop();
+        show(i);
+      });
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        if (k !== 'ArrowRight' && k !== 'ArrowLeft' && k !== 'ArrowDown' && k !== 'ArrowUp' && k !== 'Home' && k !== 'End') return;
+        e.preventDefault();
+        stop();
+        const n = tabs.length;
+        const next = k === 'Home' ? 0 : k === 'End' ? n - 1 : (current + (k === 'ArrowRight' || k === 'ArrowDown' ? 1 : -1) + n) % n;
+        show(next, true);
+      });
+    });
+    root.addEventListener('focusin', stop);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      root.classList.add('paused');
+    } else {
+      // Only cycles while the switcher is on screen.
+      let onScreen = false;
+      new IntersectionObserver(([e]) => (onScreen = e.isIntersecting)).observe(root);
+      timer = window.setInterval(() => {
+        if (onScreen && !document.hidden) show((current + 1) % tabs.length);
+      }, 6000);
+    }
+  }
+</script>
+
+<style>
+  /* ============ Hero ============ */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    padding-top: clamp(40px, 6.5vw, 84px);
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .hero-bg .line-grid {
+    mask-image: radial-gradient(ellipse 60% 50% at 50% 18%, #000 10%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 50% at 50% 18%, #000 10%, transparent 75%);
+  }
+
+  /* Two arcs from the logo rise behind the product window. */
+  .h-arc {
+    position: absolute;
+    left: 50%;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    translate: -50% 0;
+  }
+
+  .h-arc-1 {
+    width: min(150vw, 1500px);
+    top: clamp(420px, 52vw, 640px);
+    border: 1px solid rgb(255 49 49 / 0.35);
+  }
+
+  .h-arc-2 {
+    width: min(115vw, 1150px);
+    top: clamp(500px, 60vw, 760px);
+    border: clamp(30px, 5vw, 70px) solid rgb(var(--tint) / 0.035);
+  }
+
+  .h-glow {
+    position: absolute;
+    left: 50%;
+    top: clamp(380px, 48vw, 600px);
+    width: min(110vw, 1100px);
+    aspect-ratio: 2;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 49 49 / 0.22), rgb(255 49 49 / 0.06) 55%, transparent);
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: center;
+  }
+
+  .hero h1 {
+    max-width: 15ch;
+    margin-bottom: 0.4em;
+  }
+
+  /* The headline rises in word by word. */
+  .rise .w {
+    display: inline-block;
+    white-space: pre;
+    animation: word-in 0.8s calc(var(--w) * 70ms + 0.05s) var(--ease) both;
+  }
+  .rise .serif-accent.w {
+    white-space: normal;
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+      filter: blur(6px);
+    }
+  }
+
+  .hero h1 .serif-accent {
+    display: inline-block;
+    padding-right: 0.06em;
+    font-size: 1.08em;
+    letter-spacing: -0.035em;
+  }
+
+  .hero .lead {
+    margin-inline: auto;
+    margin-bottom: 2rem;
+  }
+
+  .hero .btn-row {
+    justify-content: center;
+  }
+
+  /* Announcement pill above the heading. */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+    margin-bottom: 1.8rem;
+    padding: 5px 14px 5px 5px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-size: 0.87rem;
+    text-decoration: none;
+    animation: hero-in 0.7s var(--ease) both;
+    transition:
+      border-color 0.2s,
+      transform 0.3s var(--ease);
+  }
+
+  .badge:hover {
+    border-color: var(--border-strong);
+    transform: translateY(-1px);
+  }
+
+  .badge-tag {
+    flex: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--red-deep);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .badge-text {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .badge :global(svg) {
+    flex: none;
+    color: var(--red-text);
+    transition: transform 0.25s var(--ease);
+  }
+
+  .badge:hover :global(svg) {
+    transform: translateX(3px);
+  }
+
+  .trust {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 24px;
+    margin: 26px 0 0;
+    padding: 0;
+    color: var(--muted);
+    font-size: 0.88rem;
+    animation: hero-in 0.7s 0.24s var(--ease) both;
+  }
+
+  .trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .trust :global(svg) {
+    color: var(--green);
+  }
+
+  /* The product window rises in and leans back slightly, then settles as you scroll. */
+  .shot-wrap {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(48px, 7vw, 80px);
+    perspective: 1600px;
+  }
+
+  .shot {
+    max-width: 1060px;
+    margin-inline: auto;
+    padding: 10px;
+    border-radius: 30px;
+    background: linear-gradient(180deg, rgb(var(--tint) / 0.1), rgb(var(--tint) / 0.02));
+    box-shadow: inset 0 0 0 1px var(--border);
+    transform-origin: 50% 0;
+    animation: shot-in 1.2s 0.3s var(--ease) both;
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* A red light travels around the window's edge. */
+  @property --beam {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+  }
+  .shot::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from var(--beam), transparent 0 72%, rgb(255 49 49 / 0.9) 86%, #ffb199 90%, transparent 96%);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    animation: beam 7s linear infinite;
+    pointer-events: none;
+  }
+  @keyframes beam {
+    to {
+      --beam: 360deg;
+    }
+  }
+  :global(.lite) .shot::before {
+    animation: none;
+    opacity: 0;
+  }
+
+  @keyframes shot-in {
+    from {
+      opacity: 0;
+      transform: translateY(60px) rotateX(18deg) scale(0.96);
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .shot {
+      animation:
+        shot-in 1.2s 0.3s var(--ease) both,
+        shot-tilt linear both;
+      animation-timeline: auto, view();
+      animation-range: normal, entry 0% cover 45%;
+    }
+    @keyframes shot-tilt {
+      from {
+        transform: rotateX(14deg) scale(0.97);
+      }
+      to {
+        transform: none;
+      }
+    }
+  }
+
+  /* Fade the window into the page at the bottom of the hero. */
+  .shot-wrap::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 120px;
+    background: linear-gradient(transparent, var(--black));
+    pointer-events: none;
+  }
+
+  /* ============ Logos and tools ============ */
+  .stack {
+    padding-block: 40px 8px;
+  }
+
+  .stack-inner {
+    display: grid;
+    gap: 16px;
+    justify-items: center;
+  }
+
+  .stack-label {
+    margin: 0;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .stack .marquee {
+    width: 100%;
+  }
+
+  .stack .chips li {
+    background: transparent;
+    border-color: transparent;
+    font-size: 1.05rem;
+    font-weight: 560;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+    padding-inline: 22px;
+  }
+
+  .stack .chips li::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 12px;
+    vertical-align: middle;
+    border-radius: 50%;
+    background: var(--red);
+    opacity: 0.7;
+  }
+
+  /* ============ The problem ============ */
+  .problems {
+    display: grid;
+    gap: 48px;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .problems {
+      grid-template-columns: 1fr 1.05fr;
+      gap: 80px;
+    }
+    .problems-head {
+      position: sticky;
+      top: 120px;
+    }
+  }
+
+  .principle {
+    margin: 36px 0 0;
+    padding: 0 0 0 22px;
+    border-left: 2px solid var(--red);
+  }
+
+  .principle p {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: clamp(1.45rem, 2.6vw, 1.9rem);
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .principle cite {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-style: normal;
+    color: var(--red-text);
+  }
+
+  .problem-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .problem-list li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 16px;
+    padding: 26px 8px 26px 0;
+    border-bottom: 1px solid var(--border);
+    transition: padding 0.4s var(--ease);
+  }
+
+  .problem-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 1px;
+    width: 100%;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.6s var(--ease);
+  }
+
+  .problem-list li:hover {
+    padding-left: 10px;
+  }
+
+  .problem-list li:hover::before {
+    transform: none;
+  }
+
+  .p-num {
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    color: var(--muted);
+    padding-top: 4px;
+    transition: color 0.3s;
+  }
+
+  .problem-list li:hover .p-num {
+    color: var(--red-text);
+  }
+
+  .problem-list h3 {
+    font-size: 1.3rem;
+    margin-bottom: 0.3em;
+  }
+
+  .problem-list p {
+    margin: 0;
+  }
+
+  /* ============ Services bento ============ */
+  .bento {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 700px) {
+    .bento {
+      grid-template-columns: 1fr 1fr;
+    }
+    .bento .wide {
+      grid-column: span 2;
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .bento {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    padding: 14px 14px 26px;
+    border-radius: 24px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+  }
+
+  .tile-text {
+    padding: 0 12px;
+  }
+
+  .tile .icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+  }
+
+  .tile h3 {
+    margin-bottom: 0.35em;
+  }
+
+  .tile p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  .go {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.3s,
+      transform 0.4s var(--ease),
+      background-color 0.3s,
+      color 0.3s;
+  }
+
+  .tile:hover .go,
+  .tile:focus-visible .go {
+    opacity: 1;
+    transform: none;
+    background: var(--red-deep);
+    border-color: var(--red-deep);
+    color: #fff;
+  }
+
+  /* Each tile has a small picture of what the service does. */
+  .tile-art {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 170px;
+    padding: 18px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(rgb(var(--tint) / 0.08) 1px, transparent 1px) 0 0 / 16px 16px,
+      var(--surface-2);
+    overflow: hidden;
+  }
+
+  @media (min-width: 1040px) {
+    .wide {
+      flex-direction: row-reverse;
+      align-items: stretch;
+    }
+    .wide .tile-art {
+      flex: 1.15 1 0;
+    }
+    .wide .tile-text {
+      flex: 1 1 0;
+      padding: 18px 12px 40px;
+    }
+  }
+
+  .mini-label {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Process automation: the approval flow. */
+  .art-flow {
+    display: grid;
+    gap: 7px;
+    width: 100%;
+    max-width: 330px;
+    font-size: 0.82rem;
+  }
+
+  .flow-step {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+
+  .flow-step :global(svg) {
+    flex: none;
+    color: var(--green);
+  }
+
+  .flow-step.trigger {
+    border-color: rgb(255 49 49 / 0.45);
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  .flow-step.trigger :global(svg) {
+    color: var(--red-text);
+  }
+
+  .flow-step + .flow-step::before {
+    content: '';
+    position: absolute;
+    left: 18px;
+    top: -8px;
+    width: 2px;
+    height: 7px;
+    background: var(--border-strong);
+  }
+
+  :global(.js) .tile .flow-step:not(.trigger) {
+    opacity: 0;
+    transform: translateX(-8px);
+    transition:
+      opacity 0.4s,
+      transform 0.5s var(--ease);
+    transition-delay: calc(0.25s + var(--j) * 0.18s);
+  }
+
+  :global(.js) .tile.is-visible .flow-step {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Systems integration: the hub and the client's tools. */
+  .art-hub {
+    --hub-line: rgb(255 49 49 / 0.55);
+    --pill-h: 30px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0 18px;
+  }
+
+  .hub-core {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--red-deep);
+    color: #fff;
+    box-shadow:
+      0 0 0 6px rgb(255 49 49 / 0.1),
+      0 12px 30px -8px rgb(255 49 49 / 0.7);
+  }
+
+  .hub-core::after {
+    content: '';
+    position: absolute;
+    left: 100%;
+    top: calc(50% - 1px);
+    width: 18px; /* exactly the grid gap, so it meets the spine */
+    height: 2px;
+    background: var(--hub-line);
+  }
+
+  .art-hub ul {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 14px;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .art-hub ul::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    /* Runs from the first pill's centre to the last one's. */
+    top: calc(var(--pill-h) / 2 - 1px);
+    bottom: calc(var(--pill-h) / 2 - 1px);
+    width: 2px;
+    border-radius: 2px;
+    background: var(--hub-line);
+  }
+
+  .art-hub li {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    height: var(--pill-h);
+    padding: 0 10px;
+    line-height: 1;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.72rem;
+    letter-spacing: -0.005em;
+  }
+
+  .art-hub li > span {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .art-hub li::before {
+    content: '';
+    position: absolute;
+    right: calc(100% + 1px);
+    top: calc(50% - 1px);
+    width: 14px;
+    height: 2px;
+    background: var(--hub-line);
+  }
+
+  .art-hub li::after {
+    content: '';
+    position: absolute;
+    right: calc(100% + 8px);
+    top: calc(50% - 3px);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    opacity: 0;
+    animation: ping 6s calc(var(--j) * 1s) ease-in-out infinite;
+  }
+
+  /* The tiles are narrowest just above the tablet layout. */
+  @media (min-width: 1000px) and (max-width: 1239px) {
+    .art-hub {
+      gap: 0 12px;
+    }
+    .hub-core {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+    }
+    .hub-core::after {
+      width: 12px;
+    }
+    .art-hub li {
+      font-size: 0.68rem;
+      padding: 0 9px;
+    }
+  }
+
+  @keyframes ping {
+    0%,
+    100% {
+      opacity: 0;
+      transform: translateX(-4px);
+    }
+    6% {
+      opacity: 1;
+    }
+    14% {
+      opacity: 0;
+      transform: translateX(10px);
+    }
+  }
+
+  /* Workflow and approvals: requests ticking through. */
+  .art-approve {
+    display: grid;
+    gap: 10px;
+    width: 100%;
+    max-width: 220px;
+  }
+
+  .art-approve .row {
+    display: grid;
+    grid-template-columns: 26px 1fr 20px;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+
+  .av {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--surface-3);
+  }
+
+  .row:nth-child(1) .av {
+    background: #1d3a8a;
+  }
+
+  .row:nth-child(2) .av {
+    background: #0f6e33;
+  }
+
+  .row:nth-child(3) .av {
+    background: #8f2a4e;
+  }
+
+  .ln {
+    height: 7px;
+    border-radius: 4px;
+    background: rgb(var(--tint) / 0.12);
+  }
+
+  .ok {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    animation: approve 6s calc(var(--j) * 0.8s) var(--ease) infinite;
+  }
+
+  @keyframes approve {
+    0%,
+    10% {
+      background: transparent;
+      border-color: var(--border-strong);
+    }
+    18%,
+    85% {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    100% {
+      background: transparent;
+    }
+  }
+
+  /* Reports and dashboards: bars that grow. */
+  .art-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    width: 100%;
+    max-width: 220px;
+    height: 120px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-strong);
+  }
+
+  .art-bars i {
+    flex: 1;
+    height: var(--h);
+    border-radius: 6px 6px 2px 2px;
+    background: rgb(var(--tint) / 0.12);
+    transform-origin: bottom;
+    animation: grow 5s calc(var(--j) * 0.12s) var(--ease) infinite;
+  }
+
+  .art-bars i:nth-child(6) {
+    background: var(--red);
+  }
+
+  @keyframes grow {
+    0% {
+      transform: scaleY(0.2);
+    }
+    25%,
+    80% {
+      transform: none;
+    }
+    100% {
+      transform: scaleY(0.2);
+    }
+  }
+
+  /* Custom software: lines of code being typed. */
+  .art-code {
+    display: grid;
+    gap: 9px;
+    width: 100%;
+    max-width: 230px;
+    padding: 16px;
+    border-radius: 12px;
+    background: #111114;
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .art-code i {
+    display: block;
+    height: 7px;
+    width: var(--w);
+    margin-left: calc(var(--in, 0) * 16px);
+    border-radius: 4px;
+    background: rgb(255 255 255 / 0.16);
+  }
+
+  .art-code i:nth-child(2) {
+    background: #7aa2ff;
+  }
+
+  .art-code i:nth-child(3) {
+    background: #6ee7a0;
+  }
+
+  .art-code .hot {
+    background: var(--red);
+    transform-origin: left;
+    animation: type 3s steps(8) infinite;
+  }
+
+  @keyframes type {
+    from {
+      transform: scaleX(0);
+    }
+    70%,
+    to {
+      transform: none;
+    }
+  }
+
+  /* Advice: a target zeroing in. */
+  .art-target {
+    position: relative;
+    width: 130px;
+    aspect-ratio: 1;
+  }
+
+  .art-target span {
+    position: absolute;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+  }
+
+  .art-target span:nth-child(1) {
+    inset: 0;
+  }
+
+  .art-target span:nth-child(2) {
+    inset: 22%;
+  }
+
+  .art-target span:nth-child(3) {
+    inset: 40%;
+    border-color: rgb(255 49 49 / 0.6);
+  }
+
+  .art-target b {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 6px rgb(255 49 49 / 0.15);
+    animation: aim 5s var(--ease) infinite;
+  }
+
+  @keyframes aim {
+    0% {
+      transform: translate(48px, -40px);
+    }
+    40%,
+    100% {
+      transform: none;
+    }
+  }
+
+  /* ============ Solutions switcher ============ */
+  .switcher {
+    display: grid;
+    gap: 16px;
+    padding: 10px;
+    border-radius: 30px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  @media (min-width: 960px) {
+    .switcher {
+      grid-template-columns: 300px 1fr;
+    }
+  }
+
+  .sol-tabs {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+  }
+
+  @media (max-width: 959px) {
+    .sol-tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .sol-tab {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    border: 1px solid transparent;
+    border-radius: 20px;
+    background: none;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 560;
+    font-size: 0.95rem;
+    text-align: left;
+    cursor: pointer;
+    overflow: hidden;
+    transition:
+      background-color 0.25s,
+      color 0.25s,
+      border-color 0.25s;
+  }
+
+  .sol-tab:hover {
+    color: var(--white);
+    background: rgb(var(--tint) / 0.04);
+  }
+
+  .sol-tab[aria-selected='true'] {
+    color: var(--white);
+    background: var(--surface);
+    border-color: var(--border);
+    box-shadow: var(--shadow);
+  }
+
+  .sol-ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgb(var(--tint) / 0.06);
+    transition:
+      background-color 0.25s,
+      color 0.25s;
+  }
+
+  .sol-tab[aria-selected='true'] .sol-ico {
+    background: var(--red-deep);
+    color: #fff;
+  }
+
+  /* A thin bar fills along the active tab until the switcher moves on. */
+  .sol-bar {
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    bottom: 0;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--red);
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .sol-tab[aria-selected='true'] .sol-bar {
+    animation: var(--run, fill-bar) 6s linear forwards;
+  }
+
+  .paused .sol-bar {
+    display: none;
+  }
+
+  @keyframes fill-bar {
+    to {
+      transform: scaleX(1);
+    }
+  }
+
+  .sol-panels {
+    min-width: 0;
+  }
+
+  .sol-panel {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+    height: 100%;
+    padding: clamp(22px, 3.5vw, 44px);
+    border-radius: 22px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    animation: panel-in 0.6s var(--ease) both;
+  }
+
+  .sol-panel[hidden] {
+    display: none;
+  }
+
+  /* Without JavaScript every panel shows, one under another. */
+  :global(html:not(.js)) .sol-panel[hidden] {
+    display: grid;
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (min-width: 1100px) {
+    .sol-panel {
+      grid-template-columns: 1fr 1.1fr;
+    }
+  }
+
+  .sol-copy h3 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    letter-spacing: -0.045em;
+    line-height: 1.05;
+  }
+
+  .sol-copy p {
+    margin-bottom: 1.6rem;
+  }
+
+  .sol-art {
+    min-width: 0;
+  }
+
+  /* ============ How it works ============ */
+  .process {
+    position: relative;
+    list-style: none;
+    margin: 40px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+
+  @media (min-width: 760px) {
+    .process {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 1040px) {
+    .process {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+  }
+
+  .process li {
+    position: relative;
+    padding: 28px 24px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transition:
+      opacity 0.6s,
+      transform 0.8s var(--ease),
+      border-color 0.3s;
+    transition-delay: calc(var(--d) * 0.15s);
+  }
+
+  :global(.js) .process:not(.is-visible) li {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .process li:hover {
+    border-color: var(--border-strong);
+    transition-delay: 0s;
+  }
+
+  /* A red line draws across the steps, and each step's dot lights in turn. */
+  .process::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: -26px;
+    height: 2px;
+    background: var(--red);
+    transform-origin: left;
+    transform: scaleX(0);
+    transition: transform 1.6s cubic-bezier(0.65, 0, 0.35, 1) 0.2s;
+  }
+
+  .process.is-visible::before,
+  :global(html:not(.js)) .process::before {
+    transform: none;
+  }
+
+  .step-dot {
+    position: absolute;
+    left: 24px;
+    top: -32px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--black);
+    border: 2px solid var(--border-strong);
+    transition:
+      background-color 0.4s,
+      border-color 0.4s,
+      box-shadow 0.4s;
+    transition-delay: calc(0.4s + var(--d) * 0.35s);
+  }
+
+  .process.is-visible .step-dot {
+    background: var(--red);
+    border-color: var(--red);
+    box-shadow: 0 0 0 5px rgb(255 49 49 / 0.18);
+  }
+
+  .step-num {
+    display: block;
+    margin-bottom: 26px;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 3.4rem;
+    line-height: 0.9;
+    color: var(--red-text);
+  }
+
+  .process h3 {
+    margin-bottom: 0.4em;
+  }
+
+  .process p {
+    margin: 0;
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 759px) {
+    .process {
+      padding-left: 28px;
+    }
+    .process::before {
+      left: 6px;
+      right: auto;
+      top: 8px;
+      bottom: 8px;
+      width: 2px;
+      height: auto;
+      transform-origin: top;
+      transform: scaleY(0);
+    }
+    .step-dot {
+      left: -28px;
+      top: 30px;
+    }
+  }
+
+  @media (min-width: 760px) and (max-width: 1039px) {
+    .process::before,
+    .step-dot {
+      display: none;
+    }
+  }
+
+  /* ============ SengetiEdu spotlight ============ */
+  .edu-panel {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    display: grid;
+    gap: 40px;
+    align-items: center;
+    padding: clamp(28px, 5vw, 72px);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(ellipse 60% 70% at 85% 40%, rgb(255 49 49 / 0.2), transparent 70%),
+      #0e0e10;
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  @media (min-width: 980px) {
+    .edu-panel {
+      grid-template-columns: 1.05fr 1fr;
+    }
+  }
+
+  .edu-arcs {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .edu-arcs span {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    aspect-ratio: 1;
+    pointer-events: none;
+  }
+
+  .edu-arcs span:first-child {
+    width: 760px;
+    right: -260px;
+    top: -200px;
+    border: 1px solid rgb(255 49 49 / 0.3);
+  }
+
+  .edu-arcs span:last-child {
+    width: 520px;
+    right: -120px;
+    top: -60px;
+    border: 50px solid rgb(255 255 255 / 0.025);
+  }
+
+  .edu-tag {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+
+  .editions {
+    list-style: none;
+    margin: 28px 0 32px;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+
+  .editions .campus {
+    --c: var(--ed-campus);
+  }
+
+  .editions .senior {
+    --c: var(--ed-senior);
+  }
+
+  .editions .junior {
+    --c: var(--ed-junior);
+  }
+
+  .editions a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 14px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    border: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.03);
+    color: var(--text);
+    text-decoration: none;
+    transition:
+      border-color 0.3s,
+      background-color 0.3s,
+      transform 0.4s var(--ease);
+  }
+
+  .editions a:hover {
+    border-color: color-mix(in srgb, var(--c) 60%, transparent);
+    background: color-mix(in srgb, var(--c) 8%, transparent);
+    transform: translateX(4px);
+  }
+
+  .editions strong {
+    grid-row: 1;
+  }
+
+  .editions a :global(svg) {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+  }
+
+  .ed-range {
+    grid-row: 2;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c);
+  }
+
+  .editions strong {
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  .editions :global(svg) {
+    color: var(--c);
+  }
+
+
+  .edu-visual {
+    display: flex;
+    justify-content: center;
+    padding-block: 20px;
+  }
+
+  /* ============ Why Sengeti ============ */
+  .why-panel {
+    border-radius: var(--radius-lg);
+  }
+  .why-panel .section-head {
+    margin-bottom: clamp(24px, 4vw, 40px);
+  }
+  .why {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    border-top: 1px solid var(--border);
+  }
+
+  .why-item {
+    padding: 32px 28px 8px 0;
+  }
+
+  @media (min-width: 1000px) {
+    .why-item + .why-item {
+      padding-left: 28px;
+      border-left: 1px solid var(--border);
+    }
+  }
+
+  .why-item h3 {
+    margin-bottom: 0.4em;
+  }
+
+  .why-item p {
+    margin: 0;
+    font-size: 0.96rem;
+  }
+
+  /* ============ Closing call to action ============ */
+  .cta-sec {
+    padding-top: clamp(32px, 5vw, 64px);
+  }
+
+  .cta-dot {
+    display: block;
+    width: 18px;
+    height: 18px;
+    margin: 0 auto 28px;
+    border-radius: 50%;
+    background: #0e0e10;
+    box-shadow: 0 0 0 8px rgb(14 14 16 / 0.1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .shot,
+    .rise .w {
+      animation: none !important;
+    }
+    .shot::before {
+      display: none;
+    }
+    :global(.js) .tile .flow-step:not(.trigger),
+    :global(.js) .process:not(.is-visible) li {
+      opacity: 1;
+      transform: none;
+    }
+    .process::before {
+      transform: none;
+    }
+  }
+</style>

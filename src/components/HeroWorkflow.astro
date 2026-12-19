@@ -1,0 +1,467 @@
+---
+/**
+ * The home hero's product shot: an app window in which an approval runs itself.
+ * The trigger fires, each step lights up and ticks in turn, a pulse travels along the
+ * line, and the client's tools sit connected underneath. Decorative (aria-hidden); the
+ * words come from the automation page's own illustration, in the page's language.
+ */
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/sengeti-mark.png';
+import Icon from './Icon.astro';
+import { t, type Lang } from '../i18n';
+import { homeExtras } from '../i18n/pages/home';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const { home, solutions } = t(lang);
+const flow = solutions.automation.visual;
+const x = homeExtras[lang];
+const nodes: { icon: 'bell' | 'check'; text: string; trigger: boolean }[] = [
+  { icon: 'bell', text: flow.trigger, trigger: true },
+  ...flow.steps.map((s) => ({ icon: 'check' as const, text: s, trigger: false })),
+];
+const side = ['flow', 'chart', 'users', 'doc', 'bell'] as const;
+---
+
+<div class="window" aria-hidden="true">
+  <div class="chrome">
+    <span class="lights"><i></i><i></i><i></i></span>
+    <span class="tab">
+      <Image src={mark} alt="" width={12} height={16} />
+      Sengeti
+    </span>
+    <span class="live"><b></b></span>
+  </div>
+  <div class="body">
+    <nav class="side">
+      {side.map((n, i) => <span class:list={{ on: i === 0 }}><Icon name={n} size={18} /></span>)}
+    </nav>
+    <div class="main">
+      <p class="title">{x.flowLabel}</p>
+      <ol class="nodes">
+        {
+          nodes.map((n, i) => (
+            <li class:list={['node', { trigger: n.trigger }]} style={`--i:${i}`} data-loop>
+              <span class="ico">
+                <Icon name={n.icon} size={16} />
+              </span>
+              <span class="txt">{n.text}</span>
+              <span class="tick" />
+            </li>
+          ))
+        }
+      </ol>
+      <div class="tools">
+        <span class="tools-label">{x.hubLabel}</span>
+        <ul>
+          {home.stack.map((tool, i) => <li style={`--i:${i}`} data-loop>{tool}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .window {
+    --cycle: 9s;
+    position: relative;
+    width: 100%;
+    border-radius: 22px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    box-shadow:
+      0 1px 0 rgb(255 255 255 / 0.06) inset,
+      0 60px 120px -50px rgb(0 0 0 / 0.55),
+      0 30px 80px -40px rgb(255 49 49 / 0.35);
+    overflow: hidden;
+    text-align: left;
+    font-size: 0.9rem;
+  }
+
+  .chrome {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 44px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+
+  .lights {
+    display: flex;
+    gap: 7px;
+  }
+
+  .lights i {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: rgb(var(--tint) / 0.14);
+  }
+
+  .lights i:first-child {
+    background: #ff5f57;
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--white);
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+
+  .tab img {
+    width: 12px;
+    height: auto;
+  }
+
+  .live {
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .live b {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 20%, transparent);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    min-height: 340px;
+  }
+
+  .side {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 6px;
+    padding: 16px 0;
+    border-right: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .side span {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .side .on {
+    background: var(--red-soft);
+    color: var(--red-text);
+  }
+
+  .main {
+    padding: clamp(18px, 3vw, 32px);
+    display: grid;
+    gap: 22px;
+    align-content: start;
+    background:
+      radial-gradient(rgb(var(--tint) / 0.07) 1px, transparent 1px) 0 0 / 18px 18px;
+  }
+
+  .title {
+    margin: 0;
+    font-weight: 620;
+    font-size: 1.02rem;
+    color: var(--white);
+    letter-spacing: -0.02em;
+  }
+
+  /* The flow: five steps in a row, joined by a line a pulse runs along. */
+  .nodes {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+  }
+
+  .nodes::before {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 8%;
+    top: 26px;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--border-strong) 0 6px, transparent 6px 12px);
+  }
+
+  .nodes::after {
+    content: '';
+    position: absolute;
+    left: 8%;
+    top: 22px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 0 5px rgb(255 49 49 / 0.18), 0 0 18px rgb(255 49 49 / 0.8);
+    animation: pulse-run var(--cycle) cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  }
+
+  @keyframes pulse-run {
+    0% {
+      left: 8%;
+      opacity: 0;
+    }
+    6% {
+      opacity: 1;
+    }
+    62% {
+      left: calc(92% - 10px);
+      opacity: 1;
+    }
+    70%,
+    100% {
+      left: calc(92% - 10px);
+      opacity: 0;
+    }
+  }
+
+  .node {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    justify-items: start;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: 0 8px 20px -14px rgb(0 0 0 / 0.4);
+    animation: node-on var(--cycle) calc(var(--i) * 0.75s + 0.4s) var(--ease) infinite;
+  }
+
+  .ico {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    color: var(--muted);
+    transition: background-color 0.3s;
+  }
+
+  .trigger .ico {
+    background: var(--red-deep);
+    color: #fff;
+  }
+
+  .txt {
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: var(--text);
+    font-weight: 520;
+  }
+
+  .tick {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--green);
+    opacity: 0;
+    transform: scale(0.4);
+    animation: tick-on var(--cycle) calc(var(--i) * 0.75s + 0.7s) var(--ease) infinite;
+  }
+
+  .tick::after {
+    content: '';
+    position: absolute;
+    left: 6px;
+    top: 3.5px;
+    width: 4px;
+    height: 8px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .trigger .tick {
+    display: none;
+  }
+
+  @keyframes node-on {
+    0%,
+    4% {
+      border-color: var(--border);
+      transform: none;
+    }
+    8% {
+      border-color: rgb(255 49 49 / 0.55);
+      transform: translateY(-4px);
+      box-shadow: 0 18px 34px -18px rgb(255 49 49 / 0.6);
+    }
+    16%,
+    70% {
+      border-color: var(--border-strong);
+      transform: none;
+    }
+    80%,
+    100% {
+      border-color: var(--border);
+    }
+  }
+
+  @keyframes tick-on {
+    0%,
+    3% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    8%,
+    70% {
+      opacity: 1;
+      transform: none;
+    }
+    80%,
+    100% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+  }
+
+  /* The client's tools, connected underneath. */
+  .tools {
+    display: grid;
+    gap: 10px;
+    padding-top: 18px;
+    border-top: 1px dashed var(--border-strong);
+  }
+
+  .tools-label {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .tools ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .tools li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.78rem;
+    color: var(--text);
+  }
+
+  .tools li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: blink var(--cycle) calc(var(--i) * 0.4s + 4.6s) infinite;
+  }
+
+  @keyframes blink {
+    0%,
+    10%,
+    100% {
+      background: var(--green);
+    }
+    4% {
+      background: var(--red);
+      box-shadow: 0 0 0 4px rgb(255 49 49 / 0.2);
+    }
+  }
+
+  /* Phones: the steps stack, the sidebar goes. */
+  @media (max-width: 760px) {
+    .body {
+      grid-template-columns: 1fr;
+    }
+    .side {
+      display: none;
+    }
+    .nodes {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .node {
+      grid-template-columns: auto 1fr;
+      align-items: center;
+    }
+    .nodes::before {
+      left: 26px;
+      right: auto;
+      top: 20px;
+      bottom: 20px;
+      width: 2px;
+      height: auto;
+      background: repeating-linear-gradient(180deg, var(--border-strong) 0 6px, transparent 6px 12px);
+    }
+    .nodes::after {
+      display: none;
+    }
+    .tick {
+      top: 50%;
+      margin-top: -9px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .node,
+    .tick,
+    .nodes::after,
+    .tools li::before {
+      animation: none;
+    }
+    .tick {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  :global(.lite) .nodes::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  :global(.lite) .tick {
+    opacity: 1;
+    transform: none;
+  }
+</style>
