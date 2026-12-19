@@ -120,6 +120,11 @@ const data = pins.map(({ logo, ...p }) => p);
         ><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"></path></svg
       >
     </button>
+    <button type="button" data-tour aria-pressed="false" aria-label={c.tour}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"
+        ><circle cx="5" cy="18" r="2"></circle><circle cx="19" cy="6" r="2"></circle><path d="M7 18c6 0 4-12 10-12" stroke-dasharray="3 3"></path></svg
+      >
+    </button>
     <button type="button" data-spin aria-pressed="true" aria-label={c.spin}>
       <svg class="i-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
         ><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg
@@ -150,6 +155,56 @@ const data = pins.map(({ logo, ...p }) => p);
   ];
   const ease = (t: number) => 1 - Math.pow(1 - t, 3);
 
+  // Big cities: lights on the night side, and labels when zoomed in (tier 1 first).
+  const CITIES: [string, number, number, 1 | 2][] = [
+    ['Cairo', 30.04, 31.24, 1], ['Lagos', 6.52, 3.38, 1], ['Kinshasa', -4.44, 15.27, 1], ['Johannesburg', -26.2, 28.05, 1],
+    ['Nairobi', -1.29, 36.82, 1], ['Addis Ababa', 9.03, 38.74, 1], ['Luanda', -8.84, 13.29, 1], ['Dar es Salaam', -6.79, 39.21, 1],
+    ['Khartoum', 15.5, 32.56, 1], ['Accra', 5.6, -0.19, 1], ['Abidjan', 5.36, -4.01, 1], ['Dakar', 14.72, -17.47, 2],
+    ['Casablanca', 33.57, -7.59, 1], ['Algiers', 36.75, 3.06, 1], ['Tunis', 36.81, 10.18, 2], ['Harare', -17.83, 31.05, 1],
+    ['Lusaka', -15.42, 28.28, 2], ['Maputo', -25.97, 32.57, 2], ['Kampala', 0.35, 32.58, 2], ['Kigali', -1.94, 30.06, 2],
+    ['Lubumbashi', -11.66, 27.48, 2], ['Cape Town', -33.92, 18.42, 1], ['Durban', -29.86, 31.02, 2], ['Bulawayo', -20.13, 28.63, 2],
+    ['Mutare', -18.97, 32.67, 2], ['Gaborone', -24.65, 25.91, 2], ['Windhoek', -22.56, 17.07, 2], ['Lilongwe', -13.96, 33.77, 2],
+    ['Antananarivo', -18.88, 47.51, 2], ['Abuja', 9.08, 7.4, 2], ['Kano', 12.0, 8.52, 2], ['Douala', 4.05, 9.7, 2],
+    ['Mombasa', -4.04, 39.67, 2], ['Bamako', 12.64, -8.0, 2], ['London', 51.51, -0.13, 1], ['Paris', 48.86, 2.35, 1],
+    ['Berlin', 52.52, 13.4, 1], ['Madrid', 40.42, -3.7, 1], ['Rome', 41.9, 12.5, 1], ['Lisbon', 38.72, -9.14, 1],
+    ['Warsaw', 52.23, 21.01, 1], ['Toruń', 53.01, 18.6, 2], ['Moscow', 55.76, 37.62, 1], ['Istanbul', 41.01, 28.98, 1],
+    ['Amsterdam', 52.37, 4.9, 2], ['Kyiv', 50.45, 30.52, 1], ['Stockholm', 59.33, 18.07, 2], ['Athens', 37.98, 23.73, 2],
+    ['Vienna', 48.21, 16.37, 2], ['Dubai', 25.2, 55.27, 1], ['Riyadh', 24.71, 46.68, 1], ['Tehran', 35.69, 51.39, 1],
+    ['Doha', 25.29, 51.53, 2], ['Karachi', 24.86, 67.0, 1], ['Delhi', 28.61, 77.21, 1], ['Mumbai', 19.08, 72.88, 1],
+    ['Kolkata', 22.57, 88.36, 2], ['Dhaka', 23.81, 90.41, 1], ['Beijing', 39.9, 116.4, 1], ['Shanghai', 31.23, 121.47, 1],
+    ['Guangzhou', 23.13, 113.26, 1], ['Hong Kong', 22.32, 114.17, 2], ['Tokyo', 35.68, 139.69, 1], ['Seoul', 37.57, 126.98, 1],
+    ['Bangkok', 13.76, 100.5, 1], ['Jakarta', -6.21, 106.85, 1], ['Manila', 14.6, 120.98, 1], ['Singapore', 1.35, 103.82, 1],
+    ['New York', 40.71, -74.0, 1], ['Los Angeles', 34.05, -118.24, 1], ['Chicago', 41.88, -87.63, 1], ['Toronto', 43.65, -79.38, 1],
+    ['Mexico City', 19.43, -99.13, 1], ['Houston', 29.76, -95.37, 2], ['Miami', 25.76, -80.19, 2], ['São Paulo', -23.55, -46.63, 1],
+    ['Rio de Janeiro', -22.91, -43.17, 1], ['Buenos Aires', -34.6, -58.38, 1], ['Lima', -12.05, -77.04, 1], ['Bogotá', 4.71, -74.07, 1],
+    ['Santiago', -33.45, -70.67, 2], ['Sydney', -33.87, 151.21, 1], ['Melbourne', -37.81, 144.96, 2], ['Auckland', -36.85, 174.76, 2],
+  ];
+
+  /** Where the sun is overhead right now, as a unit vector. */
+  const sunNow = () => {
+    const now = new Date();
+    const day = (now.getTime() - Date.UTC(now.getUTCFullYear(), 0, 0)) / 864e5;
+    const decl = -23.44 * Math.cos(((2 * Math.PI) / 365) * (day + 10));
+    const hours = now.getUTCHours() + now.getUTCMinutes() / 60;
+    return vec(decl, (12 - hours) * 15);
+  };
+
+  /** A muted land colour by latitude and region: ice, desert, tropics or temperate. */
+  const landTone = (lat: number, lng: number) => {
+    const a = Math.abs(lat);
+    if (lat < -58 || (lat > 60 && lng > -75 && lng < -10)) return '#565b66';
+    const desert =
+      (lat > 14 && lat < 34 && lng > -18 && lng < 62) ||
+      (lat > -32 && lat < -18 && lng > 114 && lng < 148) ||
+      (lat > -29 && lat < -17 && lng > 11 && lng < 27) ||
+      (lat > 24 && lat < 46 && lng > 50 && lng < 112) ||
+      (lat > 25 && lat < 38 && lng > -118 && lng < -102);
+    if (desert) return '#4a3f37';
+    if (a < 14) return '#2d3a32';
+    if (a > 52) return '#3b3f47';
+    return '#363a3e';
+  };
+
   for (const root of document.querySelectorAll<HTMLElement>('[data-globe]')) {
     const pins: Pin[] = JSON.parse(root.dataset.pins || '[]');
     const stage = root.querySelector<HTMLElement>('.stage')!;
@@ -169,7 +224,26 @@ const data = pins.map(({ logo, ...p }) => p);
     let spinning = !reduced;
     let filter = 'all';
     let openId: string | null = null;
-    let shapes: { c?: string; v: Float32Array }[] = [];
+    type Shape = { c?: string; v: Float32Array; fill: string };
+    let shapes: Shape[] = [];
+    let labels: { name: string; v: [number, number, number]; size: number }[] = [];
+    let detail: 'none' | 'loading' | 'done' = 'none';
+    let sun = sunNow();
+    const tourBtn = root.querySelector<HTMLButtonElement>('[data-tour]')!;
+    const pageLang = document.documentElement.lang || 'en';
+    const countryName = new Intl.DisplayNames([pageLang], { type: 'region' });
+    // The browser's long forms ("Congo - Kinshasa") are clumsy on a map.
+    const short: Record<string, Record<string, string>> = {
+      CD: { en: 'DR Congo', fr: 'RD Congo', pt: 'RD Congo' },
+      CG: { en: 'Congo', fr: 'Congo', pt: 'Congo' },
+    };
+    const shortName = (code: string) => short[code]?.[pageLang.slice(0, 2)] ?? countryName.of(code) ?? code;
+    const cityPts = CITIES.map(([name, lat, lng, tier]) => ({ name, tier, v: vec(lat, lng) }));
+    const officeCities = new Set(pins.filter((p) => p.office).map((p) => p.name.split(',')[0]));
+    const night = document.createElement('canvas');
+    const nctx = night.getContext('2d')!;
+    const canBlur = 'filter' in nctx;
+    const stars = document.createElement('canvas');
     let lit = new Set<string>(pins.map((p) => p.code).filter(Boolean) as string[]);
     let size = 0;
     let dpr = 1;
@@ -252,6 +326,20 @@ const data = pins.map(({ logo, ...p }) => p);
       canvas.height = Math.round(w * dpr);
       canvas.style.width = `${w}px`;
       canvas.style.height = `${w}px`;
+      // Stars, drawn once per size.
+      stars.width = canvas.width;
+      stars.height = canvas.height;
+      const sctx = stars.getContext('2d')!;
+      let seed = 7;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 170; i++) {
+        sctx.fillStyle = `rgba(255, 255, 255, ${0.15 + rnd() * 0.6})`;
+        sctx.beginPath();
+        sctx.arc(rnd() * stars.width, rnd() * stars.height, (0.4 + rnd() * 0.9) * dpr, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      night.width = Math.max(1, Math.round(canvas.width / 4));
+      night.height = night.width;
       draw();
     }
 
@@ -307,27 +395,103 @@ const data = pins.map(({ logo, ...p }) => p);
       grid.push(pts);
     }
 
+    /** Night side: the half of the globe facing away from the sun, with a soft edge. */
+    function drawNight(sx: number, sy: number, sz: number) {
+      const W = night.width;
+      const R = (radius() * dpr * W) / canvas.width;
+      const c0 = W / 2;
+      nctx.clearRect(0, 0, W, W);
+      if (canBlur) nctx.filter = `blur(${Math.max(1, R * 0.05)}px)`;
+      nctx.fillStyle = 'rgba(2, 3, 12, 0.62)';
+      nctx.beginPath();
+      // The day/night line is a great circle; walk it and keep the part on our side.
+      const n = Math.hypot(sx, sy) || 1;
+      const ux = -sy / n;
+      const uy = sx / n;
+      const pts: [number, number, number][] = [];
+      for (let k = 0; k < 180; k++) {
+        const t = (k / 180) * Math.PI * 2;
+        // u = in-screen direction along the line, w = towards/away from us.
+        const wx = (-sz * sx) / n;
+        const wy = (-sz * sy) / n;
+        const wz = n;
+        pts.push([Math.cos(t) * ux + Math.sin(t) * wx, Math.cos(t) * uy + Math.sin(t) * wy, Math.sin(t) * wz]);
+      }
+      const front = n < 1e-3 ? [] : pts.filter((p) => p[2] >= 0);
+      if (!front.length) {
+        if (sz < 0) {
+          nctx.arc(c0, c0, R, 0, Math.PI * 2);
+          nctx.fill();
+        }
+        if (canBlur) nctx.filter = 'none';
+        return;
+      }
+      // Order the visible part from one edge of the globe to the other.
+      let start = pts.findIndex((p, k) => p[2] >= 0 && pts[(k + 179) % 180][2] < 0);
+      if (start < 0) start = 0;
+      const seq: [number, number, number][] = [];
+      for (let k = 0; k < 180; k++) {
+        const p = pts[(start + k) % 180];
+        if (p[2] < 0) break;
+        seq.push(p);
+      }
+      seq.forEach(([x, y], k) => (k ? nctx.lineTo(c0 + x * R, c0 - y * R) : nctx.moveTo(c0 + x * R, c0 - y * R)));
+      // Then round the edge of the globe on the dark side.
+      const a0 = Math.atan2(seq[seq.length - 1][1], seq[seq.length - 1][0]);
+      const a1 = Math.atan2(seq[0][1], seq[0][0]);
+      const dark = Math.atan2(-sy, -sx);
+      let d = (((a1 - a0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+      if (Math.cos(a0 + d / 2 - dark) < 0) d -= Math.PI * 2;
+      for (let k = 1; k <= 40; k++) {
+        const a = a0 + (d * k) / 40;
+        nctx.lineTo(c0 + Math.cos(a) * R, c0 - Math.sin(a) * R);
+      }
+      nctx.closePath();
+      nctx.fill();
+      if (canBlur) nctx.filter = 'none';
+    }
+
     function draw(time = performance.now()) {
       if (!size) return;
       setRot();
       const R = radius() * dpr;
       const cx = (size * dpr) / 2;
       const cy = (size * dpr) / 2;
+      const darkPage = document.documentElement.dataset.theme !== 'light';
+      const [sx, sy, sz] = rot(sun[0], sun[1], sun[2]);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Glow around the planet.
+      // Stars, drifting a little as the globe turns (dark page only).
+      if (darkPage) {
+        const off = (((view.lng * size * dpr) / 720) % canvas.width + canvas.width) % canvas.width;
+        ctx.globalAlpha = 0.8;
+        ctx.drawImage(stars, -off, 0);
+        ctx.drawImage(stars, canvas.width - off, 0);
+        ctx.globalAlpha = 1;
+      }
+
+      // Brand glow, with a thin blue atmosphere just outside the edge.
       const glow = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.22);
-      glow.addColorStop(0, 'rgba(255, 49, 49, 0.32)');
+      glow.addColorStop(0, 'rgba(255, 49, 49, 0.3)');
       glow.addColorStop(1, 'rgba(255, 49, 49, 0)');
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(cx, cy, R * 1.22, 0, Math.PI * 2);
       ctx.fill();
+      const air = ctx.createRadialGradient(cx, cy, R * 0.99, cx, cy, R * 1.06);
+      air.addColorStop(0, 'rgba(130, 175, 255, 0.35)');
+      air.addColorStop(1, 'rgba(130, 175, 255, 0)');
+      ctx.fillStyle = air;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.06, 0, Math.PI * 2);
+      ctx.fill();
 
-      // Ocean, lit from the top left.
-      const sea = ctx.createRadialGradient(cx - R * 0.35, cy - R * 0.4, R * 0.1, cx, cy, R);
-      sea.addColorStop(0, colours.ocean0);
-      sea.addColorStop(1, colours.ocean1);
+      // Ocean, brightest where the sun is.
+      const lx = cx + sx * R * 0.45;
+      const ly = cy - sy * R * 0.45;
+      const sea = ctx.createRadialGradient(lx, ly, R * 0.05, cx, cy, R);
+      sea.addColorStop(0, '#1f2533');
+      sea.addColorStop(1, '#090a0f');
       ctx.fillStyle = sea;
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
@@ -338,25 +502,68 @@ const data = pins.map(({ logo, ...p }) => p);
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.clip();
 
+      // Sun glint on the water: halfway between the sun and the viewer.
+      {
+        const hx = sx;
+        const hy = sy;
+        const hz = sz + 1;
+        const hn = Math.hypot(hx, hy, hz) || 1;
+        if (hz / hn > 0.2) {
+          const gx = cx + (hx / hn) * R;
+          const gy = cy - (hy / hn) * R;
+          const glint = ctx.createRadialGradient(gx, gy, 0, gx, gy, R * 0.55);
+          glint.addColorStop(0, 'rgba(200, 220, 255, 0.16)');
+          glint.addColorStop(1, 'rgba(200, 220, 255, 0)');
+          ctx.fillStyle = glint;
+          ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+        }
+      }
+
       ctx.lineWidth = dpr;
       ctx.strokeStyle = colours.grid;
       for (const g of grid) line(g, R, cx, cy);
 
-      ctx.lineWidth = 0.8 * dpr;
+      ctx.lineWidth = 0.7 * dpr;
       ctx.strokeStyle = colours.border;
       for (const s of shapes) {
         if (!path(s.v, R, cx, cy)) continue;
-        ctx.fillStyle = s.c && lit.has(s.c) ? colours.landLit : colours.land;
+        ctx.fillStyle = s.c && lit.has(s.c) ? colours.landLit : s.fill;
         ctx.fill();
         ctx.stroke();
       }
 
-      // Shade the far edge so it reads as a sphere.
-      const shade = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.2, cx, cy, R * 1.02);
-      shade.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
-      shade.addColorStop(0.65, 'rgba(0, 0, 0, 0)');
-      shade.addColorStop(1, 'rgba(0, 0, 0, 0.45)');
-      ctx.fillStyle = shade;
+      // Night, then city lights on the dark side.
+      drawNight(sx, sy, sz);
+      ctx.drawImage(night, 0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'lighter';
+      for (const c of cityPts) {
+        const [x, y, z] = rot(c.v[0], c.v[1], c.v[2]);
+        if (z <= 0) continue;
+        const dark = -(c.v[0] * sun[0] + c.v[1] * sun[1] + c.v[2] * sun[2]);
+        if (dark < 0.02) continue;
+        const k = Math.min(1, (dark - 0.02) * 6) * (0.6 + z * 0.4);
+        const px = cx + x * R;
+        const py = cy - y * R;
+        const rr = (c.tier === 1 ? 7 : 4.5) * dpr * Math.min(2, Math.sqrt(view.zoom));
+        const g = ctx.createRadialGradient(px, py, 0, px, py, rr);
+        g.addColorStop(0, `rgba(255, 214, 140, ${0.85 * k})`);
+        g.addColorStop(0.35, `rgba(255, 170, 80, ${0.35 * k})`);
+        g.addColorStop(1, 'rgba(255, 150, 60, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+
+      // Edge darkening and a soft blue haze, so it reads as a sphere with air around it.
+      const limb = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R);
+      limb.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      limb.addColorStop(1, 'rgba(0, 0, 0, 0.35)');
+      ctx.fillStyle = limb;
+      ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      const haze = ctx.createRadialGradient(cx, cy, R * 0.86, cx, cy, R);
+      haze.addColorStop(0, 'rgba(120, 165, 255, 0)');
+      haze.addColorStop(1, 'rgba(120, 165, 255, 0.16)');
+      ctx.fillStyle = haze;
       ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
       ctx.restore();
 
@@ -366,7 +573,7 @@ const data = pins.map(({ logo, ...p }) => p);
       const dash = 6 * dpr;
       for (const a of arcs) {
         if (filter !== 'all' && a.edition !== filter) continue;
-        ctx.strokeStyle = 'rgba(255, 49, 49, 0.35)';
+        ctx.strokeStyle = 'rgba(255, 49, 49, 0.4)';
         ctx.setLineDash([]);
         line(a.pts, R, cx, cy, true);
         if (!reduced && !lite()) {
@@ -385,7 +592,70 @@ const data = pins.map(({ logo, ...p }) => p);
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.stroke();
 
+      drawLabels(R, cx, cy);
       placePins();
+    }
+
+    /** Country and city names once zoomed in, skipping any that would overlap. */
+    function drawLabels(R: number, cx: number, cy: number) {
+      if (view.zoom < 1.45) return;
+      const taken: [number, number, number, number][] = [];
+      const free = (x: number, y: number, w: number, h: number) => {
+        if (taken.some(([a, b, c, d]) => x < c && x + w > a && y < d && y + h > b)) return false;
+        taken.push([x, y, x + w, y + h]);
+        return true;
+      };
+      // Keep clear of the pins.
+      for (const p of pins) {
+        const [X, Y, Z] = vec(p.lat, p.lng);
+        const [x, y, z] = rot(X, Y, Z);
+        if (z > 0) taken.push([cx + x * R - 13 * dpr, cy - y * R - 13 * dpr, cx + x * R + 13 * dpr, cy - y * R + 13 * dpr]);
+      }
+      ctx.textBaseline = 'middle';
+      const text = (t: string, x: number, y: number, font: string, colour: string, align: CanvasTextAlign) => {
+        ctx.font = font;
+        ctx.textAlign = align;
+        const w = ctx.measureText(t).width;
+        const h = parseFloat(font.match(/(\d+(\.\d+)?)px/)![1]) * 1.3;
+        const left = align === 'center' ? x - w / 2 : x;
+        if (left < 4 || left + w > canvas.width - 4 || !free(left - 3, y - h / 2, w + 6, h)) return;
+        ctx.lineWidth = 3 * dpr;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = 'rgba(6, 7, 12, 0.85)';
+        ctx.strokeText(t, x, y);
+        ctx.fillStyle = colour;
+        ctx.fillText(t, x, y);
+      };
+      // Our office towns first, then countries, then big cities.
+      for (const c of cityPts) {
+        if (!officeCities.has(c.name)) continue;
+        const [x, y, z] = rot(c.v[0], c.v[1], c.v[2]);
+        if (z < 0.15) continue;
+        text(c.name, cx + x * R + 17 * dpr, cy - y * R, `600 ${12 * dpr}px Geist Variable, system-ui, sans-serif`, '#ffffff', 'left');
+      }
+      ctx.save();
+      if ('letterSpacing' in ctx) (ctx as CanvasRenderingContext2D & { letterSpacing: string }).letterSpacing = `${1.2 * dpr}px`;
+      const minSize = view.zoom < 2.2 ? 60 : view.zoom < 3.4 ? 25 : 0;
+      for (const l of labels) {
+        if (l.size < minSize) continue;
+        const [x, y, z] = rot(l.v[0], l.v[1], l.v[2]);
+        if (z < 0.3) continue;
+        text(l.name.toUpperCase(), cx + x * R, cy - y * R, `600 ${10 * dpr}px Geist Variable, system-ui, sans-serif`, 'rgba(255, 255, 255, 0.5)', 'center');
+      }
+      ctx.restore();
+      if (view.zoom < 2.2) return;
+      for (const c of cityPts) {
+        if (officeCities.has(c.name) || (c.tier === 2 && view.zoom < 3.2)) continue;
+        const [x, y, z] = rot(c.v[0], c.v[1], c.v[2]);
+        if (z < 0.2) continue;
+        const px = cx + x * R;
+        const py = cy - y * R;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.beginPath();
+        ctx.arc(px, py, 1.8 * dpr, 0, Math.PI * 2);
+        ctx.fill();
+        text(c.name, px + 6 * dpr, py, `500 ${11 * dpr}px Geist Variable, system-ui, sans-serif`, 'rgba(255, 255, 255, 0.78)', 'left');
+      }
     }
 
     function placePins() {
@@ -455,6 +725,7 @@ const data = pins.map(({ logo, ...p }) => p);
       pause(8000);
       vel.lat = vel.lng = 0;
       const to = { lat: Math.max(-70, Math.min(70, lat)), lng, zoom };
+      needDetail(zoom);
       if (reduced) {
         Object.assign(view, to);
         draw();
@@ -465,7 +736,8 @@ const data = pins.map(({ logo, ...p }) => p);
     }
 
     const zoomBy = (f: number) => {
-      view.zoom = Math.max(0.8, Math.min(5, view.zoom * f));
+      view.zoom = Math.max(0.8, Math.min(6, view.zoom * f));
+      needDetail();
       pause();
       kick();
     };
@@ -483,6 +755,83 @@ const data = pins.map(({ logo, ...p }) => p);
       if (focusCard) card.querySelector<HTMLElement>('[data-close]')?.focus({ preventScroll: true });
     }
 
+    /** Turns the stored outlines into 3D points, colours and label spots. */
+    function prepare(raw: { c?: string; r: number[][] }[]) {
+      const best = new Map<string, { v: [number, number, number]; size: number }>();
+      shapes = raw.flatMap((s) =>
+        s.r.map((r) => {
+          const v = new Float32Array((r.length / 2) * 3);
+          let lng = 0;
+          let lat = 0;
+          let mx = 0;
+          let my = 0;
+          let mz = 0;
+          for (let i = 0, j = 0; i < r.length; i += 2, j += 3) {
+            lng += r[i];
+            lat += r[i + 1];
+            const [X, Y, Z] = vec(lat / 10, lng / 10);
+            v[j] = X;
+            v[j + 1] = Y;
+            v[j + 2] = Z;
+            mx += X;
+            my += Y;
+            mz += Z;
+          }
+          const m = Math.hypot(mx, my, mz) || 1;
+          const mid: [number, number, number] = [mx / m, my / m, mz / m];
+          const cLat = Math.asin(mid[2]) / RAD;
+          const cLng = Math.atan2(mid[1], mid[0]) / RAD;
+          if (s.c) {
+            const n = r.length / 2;
+            const prev = best.get(s.c);
+            if (!prev || n > prev.size) best.set(s.c, { v: mid, size: n });
+          }
+          return { c: s.c, v, fill: landTone(cLat, cLng) };
+        }),
+      );
+      labels = [...best].map(([code, b]) => ({ name: shortName(code), v: b.v, size: b.size }));
+      labels.sort((a, b) => b.size - a.size);
+    }
+
+    /** The sharper coastlines, fetched the first time someone zooms in. */
+    function needDetail(zoom = view.zoom) {
+      if (detail !== 'none' || zoom < 1.5) return;
+      detail = 'loading';
+      import('../lib/globe-data-detail').then(({ shapes: raw }) => {
+        prepare(raw);
+        detail = 'done';
+        draw();
+      });
+    }
+
+    // The tour: fly from client to client, opening each card.
+    let tourTimer = 0;
+    let tourAt = 0;
+    const stopTour = () => {
+      if (!tourTimer) return;
+      clearInterval(tourTimer);
+      tourTimer = 0;
+      tourBtn.setAttribute('aria-pressed', 'false');
+    };
+    const tourStep = () => {
+      const list = clients.filter((p) => filter === 'all' || (p.edition ?? 'other') === filter);
+      if (!list.length) return stopTour();
+      open(list[tourAt++ % list.length].id);
+    };
+    tourBtn.addEventListener('click', () => {
+      if (tourTimer) return stopTour();
+      tourAt = 0;
+      tourBtn.setAttribute('aria-pressed', 'true');
+      tourStep();
+      tourTimer = window.setInterval(tourStep, 4200);
+    });
+
+    // The sun moves: refresh it every minute.
+    setInterval(() => {
+      sun = sunNow();
+      kick();
+    }, 60000);
+
     // Dragging, with a little inertia.
     let dragging = false;
     const points = new Map<number, { x: number; y: number }>();
@@ -491,6 +840,7 @@ const data = pins.map(({ logo, ...p }) => p);
     let lastMove = { x: 0, y: 0, t: 0 };
     stage.addEventListener('pointerdown', (e) => {
       if ((e.target as HTMLElement).closest('.pin')) return;
+      stopTour();
       points.set(e.pointerId, { x: e.clientX, y: e.clientY });
       stage.setPointerCapture(e.pointerId);
       dragging = true;
@@ -511,7 +861,8 @@ const data = pins.map(({ logo, ...p }) => p);
       if (points.size === 2) {
         const [a, b] = [...points.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (pinchStart) view.zoom = Math.max(0.8, Math.min(5, pinchZoom * (d / pinchStart)));
+        if (pinchStart) view.zoom = Math.max(0.8, Math.min(6, pinchZoom * (d / pinchStart)));
+        needDetail();
         kick();
         return;
       }
@@ -574,6 +925,7 @@ const data = pins.map(({ logo, ...p }) => p);
       };
       const fn = keys[e.key];
       if (!fn) return;
+      stopTour();
       e.preventDefault();
       fn();
       pause();
@@ -585,6 +937,7 @@ const data = pins.map(({ logo, ...p }) => p);
     }
     root.addEventListener('click', (e) => {
       if ((e.target as HTMLElement).closest('[data-close]')) {
+        stopTour();
         const id = openId;
         open(null);
         if (id) pinEls.get(id)?.focus({ preventScroll: true });
@@ -601,6 +954,7 @@ const data = pins.map(({ logo, ...p }) => p);
       b.addEventListener('click', () => zoomBy(b.dataset.zoom === '1' ? 1.35 : 0.74)),
     );
     root.querySelector('[data-reset]')!.addEventListener('click', () => {
+      stopTour();
       open(null);
       flyTo(home.lat, home.lng, 1);
     });
@@ -615,6 +969,7 @@ const data = pins.map(({ logo, ...p }) => p);
 
     document.addEventListener('client-map:filter', (e) => {
       filter = (e as CustomEvent<string>).detail;
+      stopTour();
       if (openId) {
         const p = pins.find((x) => x.id === openId);
         if (p && !p.office && filter !== 'all' && (p.edition ?? 'other') !== filter) open(null);
@@ -642,18 +997,7 @@ const data = pins.map(({ logo, ...p }) => p);
         if (visible && !loaded) {
           loaded = true;
           const { shapes: raw } = await import('../lib/globe-data');
-          shapes = raw.flatMap((s) =>
-            s.r.map((r) => {
-              const v = new Float32Array((r.length / 2) * 3);
-              for (let i = 0, j = 0; i < r.length; i += 2, j += 3) {
-                const [X, Y, Z] = vec(r[i + 1] / 10, r[i] / 10);
-                v[j] = X;
-                v[j + 1] = Y;
-                v[j + 2] = Z;
-              }
-              return { c: s.c, v };
-            }),
-          );
+          prepare(raw);
           root.classList.add('ready');
         }
         if (visible) {
