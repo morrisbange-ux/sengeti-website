@@ -19,13 +19,57 @@ const cp = clientsPage[lang];
 const [allClients, allTestimonials] = await Promise.all([getClients(), getTestimonials()]);
 const clients = part === 'quotes' ? [] : allClients;
 const testimonials = part === 'logos' ? [] : allTestimonials;
+
+// The strip scrolls: repeat the logos so one lap is always wider than the screen,
+// then draw the lap twice so it loops without a jump.
+const strip = part === 'logos';
+const reps = Math.max(2, Math.ceil(8 / Math.max(1, clients.length)));
+const lap = Array.from({ length: reps }, () => clients).flat();
+// The same pace whatever the number of logos: about 3.2 seconds per logo.
+const lapSeconds = Math.round(lap.length * 3.2);
 ---
 
 {
   (clients.length > 0 || testimonials.length > 0) && (
     <section class:list={['section', { strip: part === 'logos' }]}>
       <div class="container">
-        {clients.length > 0 && (
+        {strip && clients.length > 0 && (
+          <div class="band" data-reveal data-marquee>
+            <p class="band-label">
+              <i aria-hidden="true" />
+              {home.clientsHeading}
+            </p>
+            <div class="viewport">
+              <ul class="track" style={`--lap:${lapSeconds}s`}>
+                {[0, 1].map((copy) =>
+                  lap.map((c, i) => {
+                    const hidden = copy > 0 || i >= clients.length;
+                    return (
+                      <li aria-hidden={hidden ? 'true' : undefined}>
+                        <a href={localizePath(lang, '/clients')} tabindex={hidden ? -1 : undefined}>
+                          <Image src={c.data.logo} alt={hidden ? '' : c.data.name} height={88} fit="contain" densities={[1, 2]} />
+                          <span class="name">{c.data.name}</span>
+                        </a>
+                      </li>
+                    );
+                  }),
+                )}
+              </ul>
+            </div>
+            <button type="button" class="pause" data-pause aria-pressed="false" aria-label={cp.pauseLogos}>
+              <svg class="i-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+                ><rect x="5" y="4" width="5" height="16" rx="1"></rect><rect x="14" y="4" width="5" height="16" rx="1"></rect></svg
+              >
+              <svg class="i-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"
+                ><path d="M7 4v16l13-8z"></path></svg
+              >
+            </button>
+            <a class="band-more" href={localizePath(lang, '/clients')}>
+              {cp.homeLink} <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        )}
+        {!strip && clients.length > 0 && (
           <div class="clients" data-reveal>
             <p class="eyebrow">{home.clientsHeading}</p>
             <ul>
@@ -70,47 +114,247 @@ const testimonials = part === 'logos' ? [] : allTestimonials;
   )
 }
 
+<script>
+  // Pause button for the moving logos (they also pause on hover and keyboard focus).
+  for (const band of document.querySelectorAll<HTMLElement>('[data-marquee]')) {
+    const btn = band.querySelector<HTMLButtonElement>('[data-pause]')!;
+    btn.addEventListener('click', () => {
+      const paused = band.classList.toggle('paused');
+      btn.setAttribute('aria-pressed', String(paused));
+    });
+  }
+</script>
+
 <style>
-  /* The slim strip under the home hero: label, logos and link on one line. */
+  /* The strip under the home hero: a white band where client logos glide past. */
   .strip {
     padding-block: 8px 24px;
   }
 
-  .strip .clients {
-    display: flex;
-    flex-wrap: wrap;
+  .band {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
-    justify-content: center;
-    gap: 14px 28px;
-    margin: 0;
-    padding: 18px 24px;
-    border: 1px solid var(--border);
+    gap: 18px;
+    padding: 10px 12px 10px 28px;
     border-radius: 999px;
-    background: rgb(var(--tint) / 0.025);
+    background: #fff;
+    color: #111114;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.06),
+      0 24px 60px -30px rgb(0 0 0 / 0.55);
   }
 
-  .strip .eyebrow {
+  .band-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     margin: 0;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #3f3f46;
+    white-space: nowrap;
   }
 
-  .strip .clients li a {
-    height: 56px;
-    min-width: 0;
-    padding: 6px 14px;
-    border-radius: 12px;
+  .band-label i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff3131;
+    box-shadow: 0 0 0 4px rgb(255 49 49 / 0.15);
   }
 
-  .strip .clients img {
-    height: 44px;
+  /* Logos fade in and out at the edges. */
+  .viewport {
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
   }
 
-  .strip .more {
+  .track {
+    display: flex;
+    width: max-content;
+    list-style: none;
     margin: 0;
+    padding: 6px 0;
+    animation: glide var(--lap) linear infinite;
   }
 
-  @media (max-width: 640px) {
-    .strip .clients {
-      border-radius: 24px;
+  .band:hover .track,
+  .band:focus-within .track,
+  .band.paused .track {
+    animation-play-state: paused;
+  }
+
+  @keyframes glide {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  .track li {
+    flex: none;
+    padding-inline: 22px;
+  }
+
+  .track a {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 64px;
+    padding: 4px 10px;
+    border-radius: 14px;
+    text-decoration: none;
+    transition:
+      transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      background 0.25s;
+  }
+
+  .track img {
+    height: 52px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
+  }
+
+  .track a:hover,
+  .track a:focus-visible {
+    transform: translateY(-3px) scale(1.06);
+    background: #f4f4f5;
+  }
+
+  .track a:focus-visible {
+    outline: 2px solid #ff3131;
+    outline-offset: 2px;
+  }
+
+  /* The client's name appears under its logo on hover. */
+  .name {
+    position: absolute;
+    left: 50%;
+    bottom: -4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #111114;
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    transform: translate(-50%, 4px);
+    transition:
+      opacity 0.2s,
+      transform 0.2s;
+    pointer-events: none;
+  }
+
+  .track a:hover .name,
+  .track a:focus-visible .name {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .pause {
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 1px solid #e4e4e7;
+    border-radius: 50%;
+    background: #fff;
+    color: #3f3f46;
+    cursor: pointer;
+  }
+
+  .pause:hover {
+    border-color: #ff3131;
+    color: #111114;
+  }
+
+  .pause:focus-visible {
+    outline: 2px solid #ff3131;
+    outline-offset: 2px;
+  }
+
+  .pause .i-play,
+  .paused .pause .i-pause {
+    display: none;
+  }
+
+  .paused .pause .i-play {
+    display: block;
+  }
+
+  .band-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    background: #111114;
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.2s;
+  }
+
+  .band-more:hover {
+    background: #e11d1d;
+  }
+
+  .band-more span {
+    transition: transform 0.2s;
+  }
+
+  .band-more:hover span {
+    transform: translateX(3px);
+  }
+
+  /* Still for people who prefer less motion, and in lite mode: just the logos, once. */
+  @media (prefers-reduced-motion: reduce) {
+    .track {
+      animation: none;
+      flex-wrap: wrap;
+      width: auto;
+      justify-content: center;
+    }
+    .track li[aria-hidden] {
+      display: none;
+    }
+    .pause {
+      display: none;
+    }
+    .viewport {
+      mask-image: none;
+      -webkit-mask-image: none;
+    }
+  }
+
+  :global(html.lite) .track {
+    animation: none;
+  }
+
+  @media (max-width: 900px) {
+    .band {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      padding: 18px 16px;
+      border-radius: 28px;
+    }
+    .band-label {
+      grid-column: 1 / -1;
+      justify-content: center;
+    }
+    .viewport {
+      grid-column: 1 / -1;
+    }
+    .band-more {
+      justify-self: stretch;
+      justify-content: center;
     }
   }
 
