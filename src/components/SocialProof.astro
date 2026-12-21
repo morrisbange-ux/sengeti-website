@@ -41,7 +41,7 @@ const tagOf = (d: (typeof clients)[number]['data']) =>
 // Counted from the client files, so it is always true. Clients without a country are in Zimbabwe.
 const countryCount = new Set(clients.map((c) => c.data.country ?? 'Zimbabwe')).size;
 const plural = (n: number, [one, many]: readonly [string, string]) => `${n} ${n === 1 ? one : many}`;
-const countLine = `${plural(clients.length, cp.stripCount.client)} · ${plural(countryCount, cp.stripCount.country)}`;
+const countLine = plural(countryCount, cp.stripCount.country);
 ---
 
 {
