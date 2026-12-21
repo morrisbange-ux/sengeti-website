@@ -624,4 +624,13 @@ const schema = [
       document.dispatchEvent(new CustomEvent('client-map:open', { detail: link.dataset.show }));
     });
   }
+
+  // Arriving from a logo on the home page (?client=<id>#map): open that client on the globe.
+  const wanted = new URLSearchParams(location.search).get('client');
+  if (wanted && document.querySelector(`[data-show="${CSS.escape(wanted)}"]`)) {
+    document.getElementById('map')?.querySelectorAll('[data-reveal]').forEach((el) => el.classList.add('is-visible'));
+    const go = () => document.dispatchEvent(new CustomEvent('client-map:open', { detail: wanted }));
+    if (document.readyState === 'complete') requestAnimationFrame(go);
+    else addEventListener('load', () => requestAnimationFrame(go), { once: true });
+  }
 </script>
