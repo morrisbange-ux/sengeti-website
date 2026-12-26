@@ -56,6 +56,14 @@ or photo file next to it. These sections stay hidden until there is at least one
 **Privacy Policy and Terms.** These live in `src/content/legal/en/`. They are a sensible
 starting point but should be reviewed by a lawyer before launch.
 
+**SengetiEdu app pages.** `public/sengetiedu/` holds the SengetiEdu app's Privacy Policy, Terms and account-deletion
+page (`/sengetiedu/privacy/`, `/sengetiedu/terms/`, `/sengetiedu/delete-account/`), which Google Play and the App Store
+link to. Don't edit them here: they are built from the app's own text in the class-attendance-system repository with
+`node scripts/build-website.cjs <this repo>/public/sengetiedu --base=/sengetiedu`.
+
+**Hosting.** `netlify.toml` tells Netlify how to build the site; connect this repository once in Netlify and every push
+to `main` goes live.
+
 **Add a portfolio project.** Copy `src/content/projects/en/example.md`, fill it in and delete
 the `draft: true` line. Add a `cover` screenshot if you have one; otherwise a drawn screen is
 shown. Translated copies go in `fr/` and `pt/` with the same file name.
