@@ -1,0 +1,7 @@
+# Netlify builds and publishes the site on every push to main (free plan).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
